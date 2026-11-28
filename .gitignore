@@ -1,0 +1,19 @@
+# Python bytecode / virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# OS / Editor artifacts
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.tmp
+~$*.xlsx
+~$*.docx
+~$*.pptx
