@@ -17,3 +17,12 @@ Desktop.ini
 ~$*.xlsx
 ~$*.docx
 ~$*.pptx
+
+# Node
+node_modules/
+
+# Generated outputs (re-create with scripts/build_wh_template.py)
+加工硬化率曲線_算出テンプレート.xlsx
+
+# Claude Code local-only settings
+.claude/settings.local.json
