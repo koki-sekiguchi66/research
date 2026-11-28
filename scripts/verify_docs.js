@@ -173,7 +173,7 @@ function main() {
   const claudeMdPath = path.join(REPO_ROOT, "CLAUDE.md");
   if (fs.existsSync(claudeMdPath)) {
     const claudeText = fs.readFileSync(claudeMdPath, "utf8");
-    const canonicalMarkers = ["0.490C", "0.731V", "18–20 V", "7.5 mm", "3.5793", "0.4154"];
+    const canonicalMarkers = ["0.490C", "0.731V", "15 V × 20 s", "7.5 mm", "3.5793", "0.4154"];
     for (const marker of canonicalMarkers) {
       if (!claudeText.includes(marker)) {
         errors.push(`CLAUDE.md missing canonical fact marker: '${marker}'`);
