@@ -36,11 +36,36 @@ const REQUIRED_FILES = [
   ".agents/skills/tensile-whr-origin/SKILL.md",
   ".agents/skills/xrd-ebsd-bse-analysis/SKILL.md",
   "scripts/verify_docs.js",
+  "scripts/sync_skills.js",
   "scripts/build_wh_template.py",
   "scripts/spring8_r_calculator.py",
 ];
 
 const RULE_BYTE_CAP = 24000;
+
+// --hook: Claude Code PostToolUse 用。成功時は無出力、失敗時は stderr に出して exit 2（Claude に結果が返る）
+const HOOK_MODE = process.argv.includes("--hook");
+
+// 正準事実マーカー（CLAUDE.md に必ず含まれるべき値）
+const CANONICAL_MARKERS = ["0.490C", "0.731V", "15 V × 20 s", "7.5 mm", "3.5793", "0.4154"];
+
+// 撤回済みの表現・数値（2026-11-28 過去チャット照合で訂正）。
+// 行内に訂正・撤回の注記（ALLOW_MARKERS）がある場合は許容する。
+// docs/index.md（旧見解列）と docs/12（更新履歴）は対象外。
+const RETIRED_CLAIMS = [
+  { re: /完全同定/, why: "VCは「強い根拠で同定」と書く（VNとXRD単独で分離不能）" },
+  { re: /平衡仮定不要/, why: "母相C推定は「時効材でVほぼ全量析出」を前提とする推定" },
+  { re: /完全統一規約|Chen完全統一/, why: "Shuai Chen博論の双晶規約は本研究と逆" },
+  { re: /エッジダレと確定/, why: "確定できるのは荷重依存の表面調製アーティファクトまで" },
+  { re: /主比較軸|補強軸/, why: "比較軸の主従は未確定（比較軸①／②と書く）" },
+  { re: /18[–-]20 ?V[^\n]*に統一/, why: "現行は 15 V × 20 s、18–20 V は未検証案" },
+  { re: /0\.7947/, why: "at% V は 0.7958" },
+  { re: /2077/, why: "v_γ^2 は約 2134–2150 Å^6" },
+  { re: /TCFE12/, why: "使用TCFEバージョンは未確認" },
+];
+const ALLOW_MARKERS = /旧|誤|撤回|訂正|使用禁止|断定でき|とは書かない|未確認/;
+const RETIRED_SKIP = new Set(["docs/index.md", "docs/12_changelog_and_open_tasks.md"]);
+const DOC_FILE_RE = /^docs\/\d{2}_[^/]+\.md$/;
 
 function collectMarkdownFiles(dir, list = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -130,6 +155,20 @@ function main() {
       }
     }
 
+    // 3b. Retired-claim lint (rule files & skills = error, docs = warning)
+    if (!RETIRED_SKIP.has(rel)) {
+      const isRule = rel === "CLAUDE.md" || rel === "AGENTS.md" || /^\.(claude|agents)\//.test(rel);
+      content.split(/\r?\n/).forEach((line, i) => {
+        if (ALLOW_MARKERS.test(line)) return;
+        for (const { re, why } of RETIRED_CLAIMS) {
+          if (re.test(line)) {
+            const msg = `${rel}:${i + 1}: retired claim /${re.source}/ — ${why}`;
+            (isRule ? errors : warnings).push(msg);
+          }
+        }
+      });
+    }
+
     // 4. Verify relative Markdown links
     const stripped = stripCodeBlocks(content);
     const linkRegex = /\[[^\]]*\]\(([^)]+)\)/g;
@@ -164,7 +203,7 @@ function main() {
       const c1 = fs.readFileSync(claudeSkill, "utf8").replace(/\r\n/g, "\n").trim();
       const c2 = fs.readFileSync(agentsSkill, "utf8").replace(/\r\n/g, "\n").trim();
       if (c1 !== c2) {
-        warnings.push(`Skill content differs between .claude/skills/${skill} and .agents/skills/${skill}`);
+        errors.push(`Skill content differs between .claude/skills/${skill} and .agents/skills/${skill} (run: node scripts/sync_skills.js)`);
       }
     }
   }
@@ -173,12 +212,40 @@ function main() {
   const claudeMdPath = path.join(REPO_ROOT, "CLAUDE.md");
   if (fs.existsSync(claudeMdPath)) {
     const claudeText = fs.readFileSync(claudeMdPath, "utf8");
-    const canonicalMarkers = ["0.490C", "0.731V", "18–20 V", "7.5 mm", "3.5793", "0.4154"];
-    for (const marker of canonicalMarkers) {
+    for (const marker of CANONICAL_MARKERS) {
       if (!claudeText.includes(marker)) {
         errors.push(`CLAUDE.md missing canonical fact marker: '${marker}'`);
       }
     }
+  }
+
+  // 7. Routing coverage: every docs/NN_*.md must be routed from CLAUDE.md §3 and docs/index.md §1
+  const docFiles = fs
+    .readdirSync(path.join(REPO_ROOT, "docs"))
+    .filter((f) => DOC_FILE_RE.test(`docs/${f}`));
+  const routers = [
+    ["CLAUDE.md", (f) => `docs/${f}`],
+    ["docs/index.md", (f) => `./${f}`],
+  ];
+  for (const [routerRel, toLink] of routers) {
+    const abs = path.join(REPO_ROOT, routerRel);
+    if (!fs.existsSync(abs)) continue;
+    const text = fs.readFileSync(abs, "utf8");
+    for (const f of docFiles) {
+      if (!text.includes(`](${toLink(f)})`) && !text.includes(`](./${toLink(f)})`)) {
+        errors.push(`${routerRel}: routing table has no link to docs/${f}`);
+      }
+    }
+  }
+
+  if (HOOK_MODE) {
+    if (errors.length > 0) {
+      console.error(`verify_docs.js: ${errors.length} error(s) after this edit:`);
+      for (const e of errors) console.error(`  [ERROR] ${e}`);
+      for (const w of warnings) console.error(`  [WARN] ${w}`);
+      process.exit(2);
+    }
+    process.exit(0);
   }
 
   console.log(`=== Research Knowledge Base Verification ===`);

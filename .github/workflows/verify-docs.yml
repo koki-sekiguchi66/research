@@ -1,0 +1,20 @@
+name: verify-docs
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Skills parity (.claude/skills == .agents/skills)
+        run: node scripts/sync_skills.js --check
+      - name: Knowledge base verification
+        run: node scripts/verify_docs.js
+      - name: Python scripts compile
+        run: python3 -m py_compile scripts/build_wh_template.py scripts/spring8_r_calculator.py

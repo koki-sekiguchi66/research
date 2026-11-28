@@ -2,9 +2,11 @@
 description: 直近の議論・データ解析・方針変更を docs/ ナレッジベースおよび進捗トラッカーへ同期し、整合性検証を実行する
 ---
 
-直近の会話で行った実験結果の整理、データ解析、計算、手順改善、文献検証、または修論・発表方針の決定事項を確認し、スキル [research-doc-sync](../skills/research-doc-sync/SKILL.md) の全6ステップに従ってドキュメント同期を実行してください：
+直近の会話で行った実験結果の整理、データ解析、計算、手順改善、文献検証、または修論・発表方針の決定事項を確認し、スキル [research-doc-sync](../skills/research-doc-sync/SKILL.md) の全6ステップに従ってドキュメント同期を実行してください。要点：
 
-1. [docs/index.md](../../docs/index.md) のルーティング表から該当する `docs/01〜11_*.md` を特定して読み込む。
-2. 新しい実験事実・確定値に基づき該当ドキュメントを更新する（旧仮説との矛盾がある場合は最新事実へ統一し、重要変更は `docs/index.md` §2 と [CLAUDE.md](../../CLAUDE.md) §2 にも反映する）。Excel数式やOrigin/OIM/ImageJ/VIC-2D/Python等の具体的な操作手順は省略せず再現可能な形で記述する。
-3. [docs/12_changelog_and_open_tasks.md](../../docs/12_changelog_and_open_tasks.md) の残タスクチェックリストと末尾の更新履歴ログを更新する。
-4. `node scripts/verify_docs.js` を実行し、エラーが `0` 件であることを確認して変更内容を簡潔に報告する。
+1. **対象の特定**：[docs/index.md](../../docs/index.md) のルーティング表から該当する `docs/01〜11_*.md` を特定して読み込む。
+2. **新旧矛盾の解消**：新しい実験事実・確定値に基づき該当ドキュメントを更新する。旧仮説と矛盾する場合は最新事実へ統一し、重要変更は `docs/index.md` §2 と [CLAUDE.md](../../CLAUDE.md) §2 にも反映する。
+3. **根拠・出所・確度**：`[実測確定]` / `[文献確認済]` / `[計算・推定]` を区別し、ユーザーの決定と Claude の提案・推定を書き分ける（提案を「統一」「確定」と書かない）。数値には由来（資料名・日付・n数）を添える。Excel数式や Origin/OIM/ImageJ/VIC-2D/Python 等の操作手順は省略せず再現可能な形で記述する。
+4. **台帳の同期**：[docs/12_changelog_and_open_tasks.md](../../docs/12_changelog_and_open_tasks.md) の残タスクと末尾の更新履歴ログを更新する。
+5. **検証**：スキルを編集した場合は `node scripts/sync_skills.js` で `.agents/skills` へ複製し、`node scripts/verify_docs.js` でエラー `0` 件を確認する（警告も内容を確認する）。
+6. **報告**：更新したファイルと要点を2〜4行で報告する。commit・push はユーザーの指示があるときだけ、ブランチ＋PRで行う。
