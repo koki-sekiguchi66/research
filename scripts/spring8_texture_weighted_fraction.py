@@ -16,9 +16,13 @@ C の根拠: 一軸引張の集合組織は引張軸まわりの繊維状で、M
 （Dickson, J. Appl. Cryst. 2 (1969) 176 の集合組織補正と同じ考え方の離散近似）。
 C の不確かさの目安として、反射を 1 本ずつ除いて重みを計算し直した 6 通りの最小・最大（LOO）も出力する。
 
-入力: NUM と I_fcc111, I_fcc200, I_fcc220, I_fcc311, I_bcc110, I_bcc211 列を持つ CSV / XLSX
-      （XRD AutoFit Studio 出力や Seki_age_2_DIMT_Conv4_Data.xlsx の Data_Full シート）
+入力: NUM（または num）と I_fcc111, I_fcc200, I_fcc220, I_fcc311, I_bcc110, I_bcc211 列を持つ CSV / XLSX
+      - XLSX で --sheet を省略すると全シートから I_* 列を集めて num で結合する
+        （XRD AutoFit Studio の `（試料名）output.xlsx` のピーク別シートをそのまま読める。
+         同じ反射が複数シートにあれば先に見つかったシートを使い、警告を出す）
+      - 1 枚にまとめた表なら --sheet で指定（例: Seki_age_2_DIMT_Conv4_Data.xlsx の Data_Full）
 使い方:
+  python scripts/spring8_texture_weighted_fraction.py sample_output.xlsx --out f_conventions.csv
   python scripts/spring8_texture_weighted_fraction.py data.xlsx --sheet Data_Full --out f_conventions.csv
   python scripts/spring8_texture_weighted_fraction.py --weights-only
 詳細・採用値・注意点は docs/09_spring8_xrd_and_autofit.md §4.3 を参照。
@@ -98,10 +102,48 @@ def fraction(n_over_r: Dict[str, np.ndarray], weights: Dict[str, float]) -> np.n
         return np.where(a + g > 0, a / (a + g), 0.0)
 
 
+NEEDED = [f"I_{k}" for k in list(GAMMA) + ["bcc110", "bcc211"]]
+
+
+def _clean(df):
+    df = df.copy()
+    df.columns = [str(c).split("\n")[0].strip() for c in df.columns]
+    num = next((c for c in df.columns if c.upper().startswith("NUM")), None)
+    return df.rename(columns={num: "NUM"}) if num else None
+
+
+def load_table(path: Path, sheet):
+    import pandas as pd
+
+    if path.suffix.lower() not in (".xlsx", ".xlsm"):
+        return _clean(pd.read_csv(path))
+    if sheet is not None:
+        return _clean(pd.read_excel(path, sheet_name=sheet))
+    merged = None
+    for name, raw in pd.read_excel(path, sheet_name=None).items():
+        df = _clean(raw)
+        if df is None:
+            continue
+        cols = [c for c in NEEDED if c in df.columns]
+        if merged is not None:
+            dup = [c for c in cols if c in merged.columns]
+            for c in dup:
+                print(f"warning: {c} はシート '{name}' にもあります（先のシートの値を使用）")
+            cols = [c for c in cols if c not in dup]
+        if not cols:
+            continue
+        part = df[["NUM"] + cols]
+        merged = part if merged is None else merged.merge(part, on="NUM", how="outer")
+    missing = [c for c in NEEDED if merged is None or c not in merged.columns]
+    if missing:
+        raise SystemExit(f"必要な列がありません: {missing}")
+    return merged.sort_values("NUM").reset_index(drop=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     ap.add_argument("data", nargs="?", help="CSV / XLSX（NUM と I_* 列）")
-    ap.add_argument("--sheet", default=0, help="XLSX のシート名（既定: 先頭）")
+    ap.add_argument("--sheet", default=None, help="XLSX のシート名（省略時は全シートを num で結合）")
     ap.add_argument("--out", default="f_conventions.csv")
     ap.add_argument("--wavelength", type=float, default=0.413278)
     ap.add_argument("--a-fcc", type=float, default=3.5882, help="a_γ [Å]（時効材 その場開始前）")
@@ -120,9 +162,8 @@ def main() -> None:
     import pandas as pd
 
     path = Path(args.data)
-    df = pd.read_excel(path, sheet_name=args.sheet) if path.suffix.lower() in (".xlsx", ".xlsm") else pd.read_csv(path)
-    df.columns = [str(c).split("\n")[0].strip() for c in df.columns]
-    num_col = next(c for c in df.columns if c.upper().startswith("NUM"))
+    df = load_table(path, args.sheet)
+    num_col = "NUM"
     r = r_table(args.wavelength, args.a_fcc, args.a_bcc, args.b_iso, args.x_ni)
     nr = {k: df[f"I_{k}"].to_numpy(float) / r[k] for k in list(GAMMA) + ["bcc110", "bcc211"]}
     nr["bcc200"] = np.zeros(len(df))  # 研究室規約: α'200 は強度 0
