@@ -41,11 +41,14 @@ status: stable
   - 2026-12-04 ResearchReport p.17 の `70 / 85 / 160 µm` が低倍SE像のECDかEBSD Σ3除外ECDかを確認し、既存の `80–100 µm` と統一する。2→3 minでの急増（85→160 µm）がV偏析帯の残存VCピン止め解除による一部粒の急成長かを組織で確認する（参照：[03_annealing_recrystallization_and_furnace.md](./03_annealing_recrystallization_and_furnace.md) §1）。
 
 - [ ] **1100℃×10 min 焼鈍まま材・700℃×600 min 時効材のDSC $M_s$**:
-  - 修論仮完成版では −65 / −45 ℃ と予測（[thesis/predictions_ledger.md](../thesis/predictions_ledger.md) P4）。CG系列と同じ冷却条件（`1℃/min`、Maoと同じ定義）で測る。
+  - 修論原稿では −65 / −45 ℃ と予測（[thesis/predictions_ledger.md](../thesis/predictions_ledger.md) P4）。CG系列と同じ冷却条件（`1℃/min`、Maoと同じ定義）で測る。
 - [ ] **粗大粒 700℃×1200 min 材（CG-A1200）の作製**:
   - 析出完了の確認（実験室XRDの Δa 飽和）とDSC $M_s$ 用。引張は不要（P8・P10・P11）。
 - [ ] **900/1000℃×300 min 時効材の引張再試験**:
-  - 300 minバッチのみ延性が低い問題の切り分け。仮完成版では FG1000-A300 の YS を `440 ± 20 MPa` と予測（P6）。
+  - 300 minバッチのみ延性が低い問題の切り分け。修論原稿では FG1000-A300 の再試験 YS を `440 ± 20 MPa` と予測し、最初の試験値（約685 MPa）は備考に記載（表3.5、P6）。
+
+- [ ] **修論原稿の未記入項目を埋める**:
+  - 仲谷の修論の書誌（氏名・題目・提出年、参考文献[8]）、TEM・DSC・実験室XRDの装置名と条件（2.4・2.9・2.10節）、DSC冷却速度が仲谷・Maoと同じか、CG時効材の試験片断面と中断試験の本数を記入する。記憶ベースの文献19件（[1,5–7,9,25,26,28,29,31–34,36–41]）は原典で巻・頁を照合する（一覧は [thesis/predictions_ledger.md](../thesis/predictions_ledger.md) §4）。
 
 ### C. 条件・予約次第で実施（補強・審査防御項目）
 - [ ] **TEM観察（最大2条件絞り込み）**:
@@ -77,6 +80,12 @@ status: stable
   - `09` §4.2 に `num 1–420` 0固定の不連続（未解決）を追記、§4.3 に集合組織の強さ（I/R 最大/最小約560倍）と3規約 A/B/C の定義・定数（$a_{\alpha'} = 2.887$ Å、$x_{\text{Ni}} = 0.232$）・50〜100 s 刻みの値と幅を新設（採用は C）、§4.4 に DIC 伸び計 E0 との同期と換算値、§4.5 に Kang・Mao との同一ひずみ比較と保守的結論・交絡を新設。
   - `09` §5 を最新版4本のコード検証結果（γ固定・prev_residual・TypeError・Lüders の `else` 抜け・列名ずれ）とアプリの現仕様（`_initial.xlsx` 正本化、ベースライン4方式、エンジン準拠リペア、冷延フロー、解析範囲・破断推定）に更新。
   - `scripts/spring8_texture_weighted_fraction.py`（3規約＋LOO幅の再現スクリプト）を追加し、`verify_docs.js` の必須ファイルに登録。`index` §2 ⑧・`CLAUDE.md` §2・`xrd-ebsd-bse-analysis` スキルに採用規約を反映。
+
+- **2026-12-04（修論原稿をKang修論の体裁に統一・提出版Wordの生成）**:
+  - `thesis/ja`・`thesis/en` を Kang修論と同じ5章（背景と目的／実験方法／実験結果／考察／結論）＋参考文献に組み直した（`03_results.md`・`04_discussion.md`・`05_conclusions.md`・`06_references.md` を新設し、旧 `03`〜`08` を削除）。図25・表20・式4・節番号と本文中の参照を振り直し、章末の小括と謝辞・記号表を削除、試料記号は表2.2へ移した。4.8節は学会質疑の形をやめ中立的な論点の形に書き直した。
+  - 参考文献を初出順に振り直し、Kang書式（著者. "題目." 誌名 巻.号 (年): 頁.）にした。題目・巻・頁を検索とプロジェクト資料で確認・訂正（Chen → 博士論文2015、Breinan–Ansell、Abraham–Pascover、牧ら1982、樋室ら2001、Apple の名、Nakama、Wang、Oppermann、Kim、Chandiran、Ioannidou、Mao）。オースエージングの記述を原典の内容（牧ら：析出に伴う $M_s$ の変化、樋室ら：400〜500℃で低下・600℃でほぼ不変）に合わせて書き直した。
+  - `thesis/scripts/build_docx.js` を提出版（既定）と下書き版（`--draft`）の2モードに作り直した。提出版はKang体裁（A4・余白30 mm・11 pt・行送り27 pt・表紙／提出年月・調査委員／署名欄・頁番号「-n-」・「Figure n.m:」・太字「Fig. n.m」）で、区分タグと〔〕注記を自動で消し、LibreOfficeの2パス組版で目次に頁番号を入れる。
+  - 実測の分量：日本語64頁・英語70頁（Kangは48頁）。`10` §1.2・§1.4、`thesis/README.md` を更新し、予測値台帳の参照番号を新しい章立てに合わせ、分岐メモ（旧5.8.4節・旧第7章末）を台帳 §5 へ移した。
 
 - **2026-12-04（修論仮完成版 v0.1 の作成）**:
   - `thesis/` を新設し、修論の仮完成版を日本語（`thesis/ja/`）・英語（`thesis/en/`）の章別Markdownで作成。今後の実験（CG 700℃時効系列、DSC $M_s$、中断EBSD、実験室XRD、TEM、SPring-8再解析）の結果を予測して記載し、予測値は `thesis/predictions_ledger.md`（P1–P20）と `thesis/scripts/predict_values.py` で管理。

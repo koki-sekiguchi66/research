@@ -19,11 +19,11 @@ AIエージェントはコンテキスト節約と正確性維持のため、全
 | **07** | [07_ebsd_oim_protocol.md](./07_ebsd_oim_protocol.md) | EBSD照射条件・ステップサイズ基準、**TSL OIM Analysis実務操作マニュアル**（Σ3双晶 `<111>/60°/5°` 除外と `Recalculate`、`Absolute` 小粒子フィルタとグレーアウト解除、旧Genesis版 `Partition: GOS <= 2` 再結晶率算出、`Grain Dilation`）、過去粒径データ監査、破断/中断材 $\alpha'$ 定量3重担保 |
 | **08** | [08_mechanical_testing_excel_origin_dic.md](./08_mechanical_testing_excel_origin_dic.md) | 引張試験片規格（$L_0=7.5\text{ mm}$・Considère一様伸び比較）、初期50 MPaプラトー解消予荷重SOP、島津くさび治具取外し安全手順、全条件力学ベンチマーク表、650 MPa早期破断モデル、ビッカース硬さ規格・圧痕歪み検証、**【完全手順書】Excel加工硬化率自動計算テンプレート全数式＆Python生成コード、Origin日本語版（2軸グラフ・Layer 2追加・SG平滑微分・対数軸 `t=0`・エラーバー・凡例・デジタイザ＆Mao曲線比較）、VIC-2D（DIC）手順** |
 | **09** | [09_spring8_xrd_and_autofit.md](./09_spring8_xrd_and_autofit.md) | SPring-8 BL13XU光学系・`L≈0.72 m` MYTHEN受光角 `0.6°` と粒統計、盲点窓 `13.5–15.9°`、9ピーク最小二乗格子定数（`3.5926→3.5882 Å`）と**V無し実測検量線による平衡仮定不要の3段階母相C推定法（`0.42→0.31 mass%`）**、**Baker標準値からの静的4本VC完全同定**、異相・$\lambda/3$ 高調波帰属、R値法理論とCromer–Mann Pythonコード、1050フレーム $f_{\alpha'}(t)$ と変形帯通過証明、**同族反射比による装置強度応答診断**、原田スクリプト11バグ修正・`XRD AutoFit Studio`（および `physics_analyzer.py` 1.36倍原因） |
-| **10** | [10_thesis_blueprint_and_presentations.md](./10_thesis_blueprint_and_presentations.md) | 修論の主比較軸（1100℃ SPring-8 vs Kang）と補強軸（粗大粒700℃ピーク時効系）、**修士論文全7章詳細構成と頁数試算**、副査面談設計、第192回ISIJ秋季大会発表・質疑応答、バナナカーブ・引用ルール・PPTX XMLフォント統一＆`pptxgenjs` パイプライン、ティータイムセミナー（Kim κ炭化物SASHモデル・Zhang原著検証・英語質疑） |
+| **10** | [10_thesis_blueprint_and_presentations.md](./10_thesis_blueprint_and_presentations.md) | 修論の主比較軸（1100℃ SPring-8 vs Kang）と補強軸（粗大粒700℃ピーク時効系）、**修士論文の5章構成（Kang修論に準拠）と実測頁数**、副査面談設計、第192回ISIJ秋季大会発表・質疑応答、バナナカーブ・引用ルール・PPTX XMLフォント統一＆`pptxgenjs` パイプライン、ティータイムセミナー（Kim κ炭化物SASHモデル・Zhang原著検証・英語質疑） |
 | **11** | [11_solid_state_physics_and_coursework.md](./11_solid_state_physics_and_coursework.md) | ゼミ講義資料『金属材料の格子欠陥と転位』（全22枚スライド理論導出・約9万字教科書構成）および大学院講義課題解答集（方位回転行列・Σ3・N-W 12 / K-S 24バリアント、`⟨100⟩` デンドライト優先凝固、常温FCCひずみ速度依存性、石英vdW吸着臨界半径、RPA磁化率とStoner条件、ステンレス鋼・腐食電析） |
 | **12** | [12_changelog_and_open_tasks.md](./12_changelog_and_open_tasks.md) | 修論完成に向けた未完了実験・解析タスクリスト（優先順位付き）およびAIによるドキュメント更新履歴ログ |
 
-> 発表台本（全文）はリポジトリ直下の [台本/](../台本/README.md) に置く。修士論文の仮完成版（日本語・英語、予測値台帳つき）は [thesis/](../thesis/README.md) に置く。
+> 発表台本（全文）はリポジトリ直下の [台本/](../台本/README.md) に置く。修士論文の原稿（日本語・英語、Kang修論の体裁、予測値台帳つき）は [thesis/](../thesis/README.md) に置く。
 
 ---
 

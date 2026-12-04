@@ -67,10 +67,10 @@
 | **EBSD条件・TSL OIM Analysis操作（Σ3双晶除外・GOS・小粒子除外）・破断材 $\alpha'$ 定量** | [docs/07_ebsd_oim_protocol.md](./docs/07_ebsd_oim_protocol.md) |
 | **引張試験・650MPa破断モデル・硬さ規格・Excel加工硬化率テンプレ・Origin操作・DIC（VIC-2D）** | [docs/08_mechanical_testing_excel_origin_dic.md](./docs/08_mechanical_testing_excel_origin_dic.md) |
 | **SPring-8 BL13XU XRD・母相C検量線・VC 4本同定・R値法・`XRD AutoFit Studio`** | [docs/09_spring8_xrd_and_autofit.md](./docs/09_spring8_xrd_and_autofit.md) |
-| **修論全7章構成・比較主軸・副査対応・ISIJ発表・スライド/フォント規約・セミナー** | [docs/10_thesis_blueprint_and_presentations.md](./docs/10_thesis_blueprint_and_presentations.md) |
+| **修論の章構成（Kang修論の5章）・分量・比較主軸・副査対応・ISIJ発表・スライド/フォント規約・セミナー** | [docs/10_thesis_blueprint_and_presentations.md](./docs/10_thesis_blueprint_and_presentations.md) |
 | **格子欠陥・転位論（22枚講義導出）・結晶方位回転行列・K-S/N-W・デンドライト凝固** | [docs/11_solid_state_physics_and_coursework.md](./docs/11_solid_state_physics_and_coursework.md) |
 | **残タスク確認・進捗管理・ドキュメント更新履歴** | [docs/12_changelog_and_open_tasks.md](./docs/12_changelog_and_open_tasks.md) |
-| **修論本文（仮完成版）の執筆・【予測】値の置き換え** | [thesis/README.md](./thesis/README.md)（予測値台帳 [thesis/predictions_ledger.md](./thesis/predictions_ledger.md)） |
+| **修論本文の執筆・【予測】値の置き換え・Word版（提出版／下書き版）の生成** | [thesis/README.md](./thesis/README.md)（予測値台帳 [thesis/predictions_ledger.md](./thesis/predictions_ledger.md)） |
 
 ---
 

@@ -1,40 +1,86 @@
-// thesis/ja または thesis/en の章別Markdownから修論のWord（.docx）を作る。
-// 使い方: node thesis/scripts/build_docx.js ja <出力.docx>
-//         node thesis/scripts/build_docx.js en <出力.docx>
-// 対応する記法: 見出し(#〜###)、段落、**太字**、`コード`、$数式$/$$数式$$、表、
-// 引用ブロック（図の枠／注記）、箇条書き、番号付きリスト、区分タグ（【予測】・[PRED] など）。
+// thesis/ja または thesis/en の章別Markdownから、修士論文のWord（.docx）を作る。
+//
+// 使い方:
+//   node thesis/scripts/build_docx.js ja <出力.docx>            提出版（Kang修論と同じ体裁。区分タグ・〔〕注記を除去）
+//   node thesis/scripts/build_docx.js en <出力.docx> --draft    下書き版（区分タグを色分けし、〔〕注記を黄色で残す）
+//   オプション --no-paginate : LibreOfficeでの2パス組版を行わず、目次の頁番号を空欄にする
+//   環境変数 SOFFICE_CMD   : LibreOfficeの起動コマンド（既定 "soffice"。例 "python3 /path/to/soffice.py"）
+//
+// 体裁（京都大学大学院工学研究科 材料工学専攻・Kang修論 2022 に準拠）:
+//   A4、上下左右30 mm、本文 Times New Roman（和文は游明朝）11 pt・行送り27 pt（ダブルスペース）、
+//   頁番号は表紙から通しで下中央に「-n-」。表紙／提出年月・調査委員／署名欄／Abstract／Contents／本文／Reference。
+//   図は「Figure n.m:」を図の下、表は「Table n.m:」を表の上に置く。本文中の図番号は太字の「Fig. n.m」。
+//
+// 対応するMarkdown: 見出し(#〜###)、段落、**太字**、*斜体*、`コード`、$数式$/$$数式$$（\tag で式番号）、
+// 表、引用ブロックの図（**図n.m** / **Figure n.m** で始まるもの）、箇条書き、番号付きリスト、参考文献（[n]. で始まる段落）。
 "use strict";
 const fs = require("fs");
+const os = require("os");
 const path = require("path");
+const { execFileSync } = require("child_process");
 const {
-  Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType,
-  AlignmentType, HeadingLevel, BorderStyle, ShadingType, PageNumber, Footer, Header,
-  NumberFormat, TableOfContents, LevelFormat, TabStopType, PageBreak, VerticalAlign,
+  Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType,
+  HeadingLevel, BorderStyle, ShadingType, PageNumber, Footer, Header, TableOfContents, LevelFormat,
+  TabStopType, VerticalAlign, LineRuleType, HeightRule,
 } = require("docx");
 
-const LANG = process.argv[2];
-const OUT = process.argv[3];
+// ---------------------------------------------------------------- 引数
+const argv = process.argv.slice(2);
+const LANG = argv[0];
+const OUT = argv[1];
+const DRAFT = argv.includes("--draft");
+const PAGINATE = !argv.includes("--no-paginate");
 if (!["ja", "en"].includes(LANG) || !OUT) {
-  console.error("usage: node build_docx.js ja|en out.docx");
+  console.error("usage: node build_docx.js ja|en out.docx [--draft] [--no-paginate]");
   process.exit(1);
 }
 const SRC = path.join(__dirname, "..", LANG);
 const JA = LANG === "ja";
 
-// ---------------------------------------------------------------- 体裁
-const PAGE_W = 11906, MARGIN_L = 1701, MARGIN_R = 1417; // A4, 左30 mm（綴じ代）・右25 mm
-const CONTENT_W = PAGE_W - MARGIN_L - MARGIN_R;
-const BODY_PT = JA ? 11 : 12;
-const TABLE_PT = JA ? 9 : 9.5;
-const LINE = JA ? 340 : 360;            // 行間（240 = 1行）
-const F_BODY = JA ? { ascii: "Times New Roman", hAnsi: "Times New Roman", eastAsia: "Yu Mincho", cs: "Times New Roman" }
-                  : { ascii: "Times New Roman", hAnsi: "Times New Roman", eastAsia: "Yu Mincho", cs: "Times New Roman" };
-const F_HEAD = JA ? { ascii: "Arial", hAnsi: "Arial", eastAsia: "Yu Gothic", cs: "Arial" }
-                  : { ascii: "Arial", hAnsi: "Arial", eastAsia: "Yu Gothic", cs: "Arial" };
+// ---------------------------------------------------------------- 体裁（単位: twip = 1/20 pt）
+const PAGE_W = 11906, PAGE_H = 16838;
+const MARGIN = 1701;                         // 30 mm
+const CONTENT_W = PAGE_W - 2 * MARGIN;       // 8504
+const BODY_PT = 11, CAPTION_PT = 10, TABLE_PT = 9.5, FIG_PT = 9;
+const LINE = 540;                            // 行送り27 pt（Kang修論の本文と同じ）
+const EXACT = LineRuleType.EXACT;
+const F_BODY = { ascii: "Times New Roman", hAnsi: "Times New Roman", eastAsia: "Yu Mincho", cs: "Times New Roman" };
+const F_HEAD = { ascii: "Times New Roman", hAnsi: "Times New Roman", eastAsia: "Yu Gothic", cs: "Times New Roman" };
+const F_TITLE = { ascii: "Times New Roman", hAnsi: "Times New Roman", eastAsia: "Yu Gothic UI", cs: "Times New Roman" };
 const COLORS = { pred: "C00000", meas: "1F4E9F", calc: "2E7D32", lit: "6A3D9A" };
-const HP = (pt) => Math.round(pt * 2); // half-points
+const HP = (pt) => Math.round(pt * 2);      // half-point
 
-// ---------------------------------------------------------------- 数式（LaTeXの一部）→ 文字列ランの配列
+// ---------------------------------------------------------------- 提出版の文字列整形
+// 区分タグ（【実測】【予測】… / [MEAS] [PRED] …）と〔〕・[to be …] の注記は下書き専用。提出版では除去する。
+const JA_TAG = /【[^】]*(?:実測|予測|計算|文献)[^】]*】/g;
+const JA_NOTE = /〔[^〕]*〕/g;
+const EN_TAG = /[ \t]*\[[^\][]*\b(?:MEAS|PRED|CALC|LIT)\b[^\][]*\]/g;
+const EN_NOTE = /[ \t]*\[(?:to be filled|to be verified|first page to be verified)[^\]]*\]/gi;
+
+function cleanFinal(md) {
+  if (DRAFT) return md;
+  let s = md;
+  if (JA) s = s.replace(JA_TAG, "").replace(JA_NOTE, "").replace(/（\s*）/g, "");
+  else s = s.replace(EN_TAG, "").replace(EN_NOTE, "").replace(/\(\s*\)/g, "");
+  s = s.replace(/◎/g, "○");
+  // 除去で残った空白の整理（行頭のインデントと表の区切りは保つ）
+  s = s.split("\n").map((ln) => ln.replace(/(\S)[ \t]{2,}(?=\S)/g, "$1 ").replace(/ +([.,;:)])/g, "$1")
+    .replace(/(\S) +$/g, "$1")).join("\n");
+  return s;
+}
+
+// 本文中の図・式の参照をKang修論と同じ太字の「Fig. n.m」「Eq. n.m」にする（提出版のみ）
+function styleRefs(text) {
+  if (DRAFT) return text;
+  if (JA) return text.replace(/(?<!\*\*)図(\d+\.\d+)/g, "**図$1**");
+  return text
+    .replace(/\bFigures (\d+\.\d+)/g, "**Figs. $1**")
+    .replace(/\bFigure (\d+\.\d+)/g, "**Fig. $1**")
+    .replace(/\bEqs\. \((\d+\.\d+)\)/g, "**Eqs. $1**")
+    .replace(/\bEq\. \((\d+\.\d+)\)/g, "**Eq. $1**");
+}
+
+// ---------------------------------------------------------------- 数式（LaTeXの一部）→ ランの配列
 const SYM = {
   alpha: "α", beta: "β", gamma: "γ", delta: "δ", varepsilon: "ε", epsilon: "ε", theta: "θ", lambda: "λ",
   mu: "μ", sigma: "σ", rho: "ρ", tau: "τ", Delta: "Δ", Sigma: "Σ", Gamma: "Γ", pi: "π",
@@ -44,16 +90,13 @@ const SYM = {
 };
 const UPRIGHT_FUNCS = new Set(["exp", "tan", "log", "ln", "sin", "cos"]);
 const GREEK_UPPER = new Set(["Δ", "Σ", "Γ"]);
-
 const isAlpha = (ch) => ch !== undefined && /[a-zA-Z]/.test(ch);
 
 function parseMath(src) {
-  // 戻り値: [{t, italic, sub, sup}]
   let i = 0;
   const out = [];
   const push = (t, o = {}) => out.push({ t, italic: !!o.italic, sub: !!o.sub, sup: !!o.sup });
   function readGroup() {
-    // { ... } または単一トークンを読み、その部分文字列を返す
     while (src[i] === " ") i++;
     if (src[i] === "{") {
       let depth = 0, j = i;
@@ -76,9 +119,9 @@ function parseMath(src) {
     i++;
     return g ?? "";
   }
-  function emitSub(content, kind) {
+  const emitSub = (content, kind) => {
     for (const r of parseMath(content)) out.push({ ...r, sub: kind === "sub", sup: kind === "sup" });
-  }
+  };
   while (i < src.length) {
     const c = src[i];
     if (c === "\\") {
@@ -102,24 +145,21 @@ function parseMath(src) {
       }
       if (name === "tag") { readGroup(); continue; }
       if (name === "left" || name === "right") continue;
-      if (name === "," || name === ";" || name === ":") { push(" "); continue; }
-      if (name === " ") { push(" "); continue; }
-      if (name === "quad") { push(" "); continue; }
+      if (name === "," || name === ";" || name === ":" || name === " " || name === "quad") { push(" "); continue; }
       if (name === "%" || name === "_" || name === "{" || name === "}" || name === "#") { push(name); continue; }
       if (UPRIGHT_FUNCS.has(name)) { push(name); continue; }
       if (SYM[name] !== undefined) {
         const s = SYM[name];
-        const isGreekLower = /[α-ωε]/.test(s) && !GREEK_UPPER.has(s);
-        push(s, { italic: isGreekLower });
+        push(s, { italic: /[α-ωε]/.test(s) && !GREEK_UPPER.has(s) });
         continue;
       }
-      push(name); // 未知のコマンドはそのまま
+      push(name);
       continue;
     }
     if (c === "_" || c === "^") {
       i++;
       const g = readGroup();
-      if (c === "^" && (g === "\\circ")) { push("°"); continue; }
+      if (c === "^" && g === "\\circ") { push("°"); continue; }
       if (c === "^" && g === "'") { push("′"); continue; }
       emitSub(g, c === "_" ? "sub" : "sup");
       continue;
@@ -138,7 +178,6 @@ function parseMath(src) {
     push(c);
     i++;
   }
-  // 隣接する同書式ランを結合
   const merged = [];
   for (const r of out) {
     const last = merged[merged.length - 1];
@@ -148,7 +187,15 @@ function parseMath(src) {
   return merged;
 }
 
+// 見出し・目次用のプレーンテキスト
+const plainText = (s) => s
+  .replace(/\$([^$]+)\$/g, (_, m) => parseMath(m).map((r) => r.t).join(""))
+  .replace(/\*\*|`/g, "").replace(/\*([^*]+)\*/g, "$1").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").trim();
+
 // ---------------------------------------------------------------- インライン書式 → TextRun
+const TAG_RE = JA
+  ? /(【[^】]*(?:実測|予測|計算|文献)[^】]*】|〔[^〕]*〕)/
+  : /(\[[^\][]*\b(?:MEAS|PRED|CALC|LIT)\b[^\][]*\]|\[(?:to be filled|to be verified|first page to be verified)[^\]]*\])/;
 function tagColor(tag) {
   if (/予測|PRED/.test(tag)) return COLORS.pred;
   if (/実測|MEAS/.test(tag)) return COLORS.meas;
@@ -157,23 +204,16 @@ function tagColor(tag) {
   return null;
 }
 
-const TAG_RE = JA
-  ? /(【[^】]*(?:実測|予測|計算|文献)[^】]*】|〔[^〕]*〕)/
-  : /(\[[^\]]*\b(?:MEAS|PRED|CALC|LIT)\b[^\]]*\]|\[(?:to be filled|to be verified|first page to be verified)[^\]]*\])/;
-
 function runsFromInline(text, base = {}) {
-  // base: {bold, size, color, font}
   const runs = [];
   const size = HP(base.size || BODY_PT);
   const font = base.font || F_BODY;
   const mk = (t, o = {}) => new TextRun({
     text: t, size, font: o.font || font,
-    bold: o.bold ?? base.bold, italics: o.italic, subScript: o.sub, superScript: o.sup,
+    bold: o.bold ?? base.bold, italics: o.italic ?? base.italic, subScript: o.sub, superScript: o.sup,
     color: o.color || base.color, highlight: o.highlight,
   });
-  // リンク [text](url) → text、<br> は呼び出し側で分割済み
   text = text.replace(/\[([^\]]+)\]\((?:[^)]+)\)/g, "$1");
-  // トークン化: **bold**, `code`, $math$
   const tokRe = /(\*\*[^*]+\*\*|(?<!\*)\*[^*\s][^*]*\*(?!\*)|`[^`]+`|\$[^$]+\$)/g;
   let last = 0, m;
   const pieces = [];
@@ -189,23 +229,19 @@ function runsFromInline(text, base = {}) {
   if (last < text.length) pieces.push({ kind: "text", s: text.slice(last) });
 
   const emitText = (s, bold) => {
-    // 区分タグに色を付ける
-    const parts = s.split(TAG_RE);
-    for (const p of parts) {
+    if (!DRAFT) { if (s) runs.push(mk(s, { bold })); return; }
+    for (const p of s.split(TAG_RE)) {
       if (!p) continue;
-      if (TAG_RE.test(p) && new RegExp("^" + TAG_RE.source + "$").test(p)) {
+      if (new RegExp("^" + TAG_RE.source + "$").test(p)) {
         const col = tagColor(p);
-        if (col) runs.push(mk(p, { color: col, bold: true }));
-        else runs.push(mk(p, { highlight: "yellow" }));
+        runs.push(col ? mk(p, { color: col, bold: true }) : mk(p, { highlight: "yellow" }));
       } else runs.push(mk(p, { bold }));
     }
   };
   for (const pc of pieces) {
     if (pc.kind === "text") emitText(pc.s, undefined);
     else if (pc.kind === "bold") {
-      // 太字の中に数式が入ることがある
-      const inner = pc.s.split(/(\$[^$]+\$)/);
-      for (const p of inner) {
+      for (const p of pc.s.split(/(\$[^$]+\$)/)) {
         if (!p) continue;
         if (p.startsWith("$")) for (const r of parseMath(p.slice(1, -1))) runs.push(mk(r.t, { ...r, bold: true }));
         else emitText(p, true);
@@ -218,23 +254,35 @@ function runsFromInline(text, base = {}) {
 }
 
 // ---------------------------------------------------------------- ブロック要素
-const SMALL_GAP = { before: 0, after: 60, line: LINE };
+const bodySpacing = { before: 0, after: 0, line: LINE, lineRule: EXACT };
 
-function bodyParagraph(text) {
+function bodyParagraph(text, { continued = false } = {}) {
   return new Paragraph({
-    children: runsFromInline(text),
+    children: runsFromInline(styleRefs(text)),
     alignment: AlignmentType.JUSTIFIED,
-    indent: { firstLine: JA ? HP(BODY_PT) * 10 : 360 },
-    spacing: { before: 0, after: JA ? 0 : 120, line: LINE },
+    indent: { firstLine: continued ? 0 : HP(BODY_PT) * 10 },     // 1字下げ（11 pt）。数式の後に続く文は下げない
+    spacing: bodySpacing,
   });
 }
 
-function captionParagraph(text, { keepNext = false, before = 60, after = 160 } = {}) {
+// 表題「Figure n.m: …」「Table n.m: …」（Kang修論と同じく番号を太字）
+function captionRuns(md) {
+  const m = md.match(/^\*\*(図|表|Figure|Table)\s*([0-9]+\.[0-9]+)\*\*\s*(.*)$/);
+  if (!m) return runsFromInline(md, { size: CAPTION_PT });
+  const label = JA ? `${m[1]}${m[2]}：` : `${m[1]} ${m[2]}: `;
+  return [new TextRun({ text: label, bold: true, size: HP(CAPTION_PT), font: F_BODY }),
+          ...runsFromInline(m[3], { size: CAPTION_PT })];
+}
+function figureCaption(md) {
   return new Paragraph({
-    children: runsFromInline(text, { size: BODY_PT - 1 }),
-    alignment: AlignmentType.CENTER,
-    keepNext,
-    spacing: { before, after, line: 280 },
+    children: captionRuns(md), alignment: AlignmentType.JUSTIFIED,
+    spacing: { before: 100, after: 280, line: 360, lineRule: EXACT },
+  });
+}
+function tableCaption(md) {
+  return new Paragraph({
+    children: captionRuns(md), alignment: AlignmentType.JUSTIFIED, keepNext: true, keepLines: true,
+    spacing: { before: 200, after: 80, line: 360, lineRule: EXACT },
   });
 }
 
@@ -245,402 +293,358 @@ function splitRow(line) {
   return s.split("|").map((c) => c.trim());
 }
 
-function colWidths(rows, total) {
+function colWidths(rows, total, size = TABLE_PT) {
+  // 列幅: まず各列の「折り返せない最長の語」と見出し語が収まる最小幅を確保し、残りを文字量に応じて配る
   const n = rows[0].length;
-  const len = (s) => [...s.replace(/\$[^$]*\$/g, "xx").replace(/\*\*/g, "").replace(/<br>/g, " ")]
-    .reduce((a, ch) => a + (/[　-鿿＀-￯]/.test(ch) ? 2 : 1), 0);
-  const w = new Array(n).fill(0);
-  for (const r of rows) for (let k = 0; k < n; k++) w[k] = Math.max(w[k], Math.min(len(r[k] || ""), 90));
-  const weights = w.map((x) => Math.max(Math.sqrt(Math.max(x, 4)), 2.2));
-  const sum = weights.reduce((a, b) => a + b, 0);
-  const cols = weights.map((x) => Math.floor((total * x) / sum));
+  const units = (s) => [...plainText(s)].reduce((a, ch) => a + (/[　-鿿＀-￯]/.test(ch) ? 2 : 1), 0);
+  const UNIT = Math.round(size * 10 * 0.55) + 4;          // 半角1字の幅（twip）の目安
+  const PAD = 200;                                           // セルの左右余白
+  const longestToken = (s) => Math.max(0, ...plainText(s.replace(/<br>/g, " "))
+    .split(/[\s、，,／/]+|(?<=[）)])/).map(units));
+  const minW = new Array(n).fill(0), w = new Array(n).fill(0);
+  rows.forEach((r, ri) => r.forEach((c, k) => {
+    const tok = ri === 0 ? Math.min(units(c), 14) : longestToken(c || "");
+    minW[k] = Math.max(minW[k], Math.min(tok, 22) * UNIT + PAD);
+    w[k] = Math.max(w[k], Math.min(units((c || "").replace(/<br>/g, " ")), 90));
+  }));
+  let sumMin = minW.reduce((a, b) => a + b, 0);
+  if (sumMin > total) { for (let k = 0; k < n; k++) minW[k] = Math.floor(minW[k] * total / sumMin); sumMin = total; }
+  const weights = w.map((x) => Math.sqrt(Math.max(x, 4)));
+  const sw = weights.reduce((a, b) => a + b, 0);
+  const cols = minW.map((m, k) => m + Math.floor(((total - sumMin) * weights[k]) / sw));
   cols[n - 1] += total - cols.reduce((a, b) => a + b, 0);
   return cols;
 }
 
-function cellParas(text, { bold = false, size = TABLE_PT, align = AlignmentType.LEFT } = {}) {
-  const parts = (text || "").split(/<br\s*\/?>/);
-  return parts.map((p) => new Paragraph({
-    children: runsFromInline(p, { size, bold: bold || undefined }),
-    alignment: align,
-    spacing: { before: 20, after: 20, line: 260 },
+function cellParas(text, { bold = false, size = TABLE_PT, align = AlignmentType.LEFT, color, keepNext = false } = {}) {
+  return (text || "").split(/<br\s*\/?>/).map((p) => new Paragraph({
+    children: runsFromInline(p, { size, bold: bold || undefined, color }),
+    alignment: align, keepNext, keepLines: keepNext,
+    spacing: { before: 10, after: 10, line: 250 },
   }));
 }
 
-function buildTable(lines, { figure = false } = {}) {
+const LINE_BORDER = { style: BorderStyle.SINGLE, size: 4, color: "000000" };
+const ALL_BORDERS = { top: LINE_BORDER, bottom: LINE_BORDER, left: LINE_BORDER, right: LINE_BORDER };
+
+function dataTable(lines) {
   const rows = lines.map(splitRow);
-  const sep = rows[1] || [];
-  const aligns = sep.map((s) => (/^:-+:$/.test(s) ? AlignmentType.CENTER : AlignmentType.LEFT));
+  const aligns = (rows[1] || []).map((s) => (/^:-+:$/.test(s) ? AlignmentType.CENTER : AlignmentType.LEFT));
   const header = rows[0];
   const body = rows.slice(2);
-  const all = [header, ...body];
   const n = header.length;
-  for (const r of all) while (r.length < n) r.push("");
-  const widths = colWidths(all, CONTENT_W);
-  const border = figure
-    ? { style: BorderStyle.DASHED, size: 6, color: "7F7F7F" }
-    : { style: BorderStyle.SINGLE, size: 4, color: "808080" };
-  const borders = { top: border, bottom: border, left: border, right: border };
+  for (const r of [header, ...body]) while (r.length < n) r.push("");
+  const size = n >= 8 ? 8 : n >= 6 ? 9 : TABLE_PT;        // 列の多い表は文字を小さくする
+  const widths = colWidths([header, ...body], CONTENT_W, size);
   const mkRow = (r, isHead) => new TableRow({
-    tableHeader: isHead && !figure,
-    cantSplit: true,
+    tableHeader: isHead, cantSplit: true,
     children: r.map((c, k) => new TableCell({
-      width: { size: widths[k], type: WidthType.DXA },
-      borders,
-      verticalAlign: VerticalAlign.CENTER,
-      shading: isHead ? { type: ShadingType.CLEAR, color: "auto", fill: figure ? "E7E6E6" : "D9E2F3" }
-                      : (figure ? { type: ShadingType.CLEAR, color: "auto", fill: "F7F7F7" } : undefined),
-      margins: { top: 40, bottom: 40, left: 80, right: 80 },
-      children: cellParas(c, { bold: isHead, align: isHead ? AlignmentType.CENTER : aligns[k],
-                               size: figure ? TABLE_PT - 0.5 : TABLE_PT }),
+      width: { size: widths[k], type: WidthType.DXA }, borders: ALL_BORDERS, verticalAlign: VerticalAlign.CENTER,
+      shading: DRAFT && isHead ? { type: ShadingType.CLEAR, color: "auto", fill: "E7E6E6" } : undefined,
+      margins: { top: 30, bottom: 30, left: 70, right: 70 },
+      children: cellParas(c, { bold: isHead, size, align: isHead ? AlignmentType.CENTER : aligns[k] }),
     })),
   });
   return new Table({
-    width: { size: CONTENT_W, type: WidthType.DXA },
-    columnWidths: widths,
+    width: { size: CONTENT_W, type: WidthType.DXA }, columnWidths: widths,
+    rows: [mkRow(header, true), ...body.map((r) => mkRow(r, false))],
+  });
+}
+
+// 図の代わりの枠。パネルごとの矩形に説明文を入れ、実際の図に近い高さをとる（頁数の見積もりのため）。
+function figureBox(lines) {
+  const rows = lines.map(splitRow);
+  const header = rows[0];
+  const body = rows.slice(2).filter((r) => r.some((c) => c !== ""));
+  const n = header.length;
+  for (const r of [header, ...body]) while (r.length < n) r.push("");
+  const widths = new Array(n).fill(Math.floor(CONTENT_W / n));
+  widths[n - 1] += CONTENT_W - widths.reduce((a, b) => a + b, 0);
+  const total = n === 1 ? 4600 : n === 2 ? 4000 : 3400;    // 8.1 / 7.1 / 6.0 cm
+  const rowH = Math.max(Math.round(total / Math.max(body.length, 1)), 1300);
+  const border = { style: BorderStyle.SINGLE, size: 6, color: "7F7F7F" };
+  const borders = { top: border, bottom: border, left: border, right: border };
+  const mkRow = (r, isHead) => new TableRow({
+    cantSplit: true,
+    height: isHead ? undefined : { value: rowH, rule: HeightRule.ATLEAST },
+    children: r.map((c, k) => new TableCell({
+      width: { size: widths[k], type: WidthType.DXA }, borders, verticalAlign: VerticalAlign.CENTER,
+      margins: { top: 40, bottom: 40, left: 90, right: 90 },
+      children: cellParas(c, { bold: isHead, size: FIG_PT, align: AlignmentType.CENTER, color: "404040", keepNext: true }),
+    })),
+  });
+  return new Table({
+    width: { size: CONTENT_W, type: WidthType.DXA }, columnWidths: widths,
     rows: [mkRow(header, true), ...body.map((r) => mkRow(r, false))],
   });
 }
 
 function displayMath(src) {
   const tagM = src.match(/\\tag\{([^}]*)\}/);
-  const tag = tagM ? tagM[1] : null;
   const runs = parseMath(src).map((r) => new TextRun({
     text: r.t, size: HP(BODY_PT), font: F_BODY, italics: r.italic, subScript: r.sub, superScript: r.sup,
   }));
-  if (tag) {
-    runs.push(new TextRun({ text: `\t(${tag})`, size: HP(BODY_PT), font: F_BODY }));
-  }
+  if (tagM) runs.push(new TextRun({ text: `\t(${tagM[1]})`, size: HP(BODY_PT), font: F_BODY }));
   return new Paragraph({
     children: [new TextRun({ text: "\t", size: HP(BODY_PT) }), ...runs],
-    tabStops: [
-      { type: TabStopType.CENTER, position: Math.round(CONTENT_W / 2) },
-      { type: TabStopType.RIGHT, position: CONTENT_W },
-    ],
-    spacing: { before: 120, after: 120, line: LINE },
+    tabStops: [{ type: TabStopType.CENTER, position: Math.round(CONTENT_W / 2) },
+               { type: TabStopType.RIGHT, position: CONTENT_W }],
+    spacing: { before: 60, after: 60, line: LINE, lineRule: LineRuleType.AT_LEAST },
   });
 }
 
-let listInstance = 0;
-function listParagraph(text, ordered, inst) {
+function listItem(text, marker) {
+  // 番号はMarkdownに書かれた数字をそのまま使う（途中に空行や段落があっても番号がずれない）
   return new Paragraph({
-    children: runsFromInline(text),
-    numbering: { reference: ordered ? "num" : "bullet", level: 0, instance: inst },
+    children: [new TextRun({ text: `${marker}\t`, size: HP(BODY_PT), font: F_BODY }), ...runsFromInline(styleRefs(text))],
+    tabStops: [{ type: TabStopType.LEFT, position: 440 }],
+    indent: { left: 440, hanging: 440 },
     alignment: AlignmentType.JUSTIFIED,
-    spacing: { before: 0, after: 40, line: LINE },
+    spacing: bodySpacing,
   });
 }
 
-function referenceParagraph(num, text) {
+function referenceParagraph(text) {
+  const m = text.match(/^\[(\d+)\]\.\s*(.*)$/);
   return new Paragraph({
-    children: [new TextRun({ text: `[${num}]\t`, size: HP(BODY_PT - 1), font: F_BODY }),
-               ...runsFromInline(text, { size: BODY_PT - 1 })],
-    tabStops: [{ type: TabStopType.LEFT, position: 567 }],
-    indent: { left: 567, hanging: 567 },
-    spacing: { before: 0, after: 60, line: 280 },
-  });
-}
-
-function noteBox(lines) {
-  // 注記の引用ブロック → 網掛けの段落
-  const text = lines.join(" ");
-  return new Paragraph({
-    children: runsFromInline(text, { size: BODY_PT - 1 }),
-    shading: { type: ShadingType.CLEAR, color: "auto", fill: "FFF8E1" },
-    border: {
-      top: { style: BorderStyle.SINGLE, size: 6, color: "BF9000", space: 4 },
-      bottom: { style: BorderStyle.SINGLE, size: 6, color: "BF9000", space: 4 },
-      left: { style: BorderStyle.SINGLE, size: 6, color: "BF9000", space: 4 },
-      right: { style: BorderStyle.SINGLE, size: 6, color: "BF9000", space: 4 },
-    },
-    spacing: { before: 120, after: 200, line: 300 },
+    children: [new TextRun({ text: `[${m[1]}]. `, size: HP(BODY_PT), font: F_BODY }), ...runsFromInline(m[2])],
+    indent: { left: 440, hanging: 440 },
+    spacing: bodySpacing,
   });
 }
 
 // ---------------------------------------------------------------- Markdown → ブロック
-function convert(md, { skipH1 = false, demote = 0, refs = false, skipSections = [], firstNoBreak = false } = {}) {
-  const lines = md.replace(/\r\n/g, "\n").split("\n");
+const tocEntries = [];   // {title, level}
+const HEAD_SIZE = [16, 12, 11];
+
+function convert(md, { refs = false } = {}) {
+  const lines = cleanFinal(md).replace(/\r\n/g, "\n").split("\n");
   const blocks = [];
   let i = 0;
-  let skipping = false;
-  let firstH1 = true;
   while (i < lines.length) {
-    let line = lines[i];
+    const line = lines[i];
     const h = line.match(/^(#{1,4})\s+(.*)$/);
     if (h) {
-      let level = h[1].length - demote;
+      const level = Math.min(h[1].length, 3);
       const text = h[2];
-      if (skipSections.some((s) => text.startsWith(s))) { skipping = true; i++; continue; }
-      skipping = false;
-      if (h[1].length === 1 && skipH1) { i++; continue; }
-      level = Math.max(level, 1);
-      const hl = [HeadingLevel.HEADING_1, HeadingLevel.HEADING_2, HeadingLevel.HEADING_3, HeadingLevel.HEADING_4][level - 1];
+      tocEntries.push({ title: plainText(text), level });
       blocks.push(new Paragraph({
-        heading: hl,
-        children: runsFromInline(text, { font: F_HEAD, size: [16, 13, 11.5, 11][level - 1], bold: true }),
-        pageBreakBefore: level === 1 && !(firstNoBreak && firstH1),
+        heading: [HeadingLevel.HEADING_1, HeadingLevel.HEADING_2, HeadingLevel.HEADING_3][level - 1],
+        children: runsFromInline(text, { font: F_HEAD, size: HEAD_SIZE[level - 1], bold: true }),
+        pageBreakBefore: level === 1,
       }));
-      if (level === 1) firstH1 = false;
       i++;
       continue;
     }
-    if (skipping) { i++; continue; }
-    if (/^---\s*$/.test(line) || /^<\/?div/.test(line.trim())) { i++; continue; }
-    if (line.trim() === "") { i++; continue; }
+    if (/^---\s*$/.test(line) || /^<\/?div/.test(line.trim()) || line.trim() === "") { i++; continue; }
 
-    // 引用ブロック
-    if (line.startsWith(">")) {
+    if (line.startsWith(">")) {                                   // 図（引用ブロック）
       const q = [];
       while (i < lines.length && lines[i].startsWith(">")) { q.push(lines[i].replace(/^>\s?/, "")); i++; }
       const content = q.filter((l) => l.trim() !== "");
-      const isFig = /^\*\*(図|Figure)\s*[0-9]/.test(content[0] || "");
-      if (isFig) {
-        const caption = content[0];
-        const tbl = content.filter((l) => l.trim().startsWith("|"));
-        if (tbl.length >= 2) blocks.push(buildTable(tbl, { figure: true }));
-        blocks.push(captionParagraph(caption));
+      const tbl = content.filter((l) => l.trim().startsWith("|"));
+      if (/^\*\*(図|Figure)\s*[0-9]/.test(content[0] || "") && tbl.length >= 2) {
+        blocks.push(figureBox(tbl), figureCaption(content[0]));
       } else {
-        // 段落ごとに分ける（空行区切り）
-        let buf = [];
-        for (const l of q) {
-          if (l.trim() === "") { if (buf.length) { blocks.push(noteBox(buf)); buf = []; } }
-          else buf.push(l);
-        }
-        if (buf.length) blocks.push(noteBox(buf));
+        for (const l of content) blocks.push(bodyParagraph(l));
       }
       continue;
     }
-    // 表
-    if (line.trim().startsWith("|")) {
+    if (line.trim().startsWith("|")) {                            // 表
       const tbl = [];
       while (i < lines.length && lines[i].trim().startsWith("|")) { tbl.push(lines[i]); i++; }
-      blocks.push(buildTable(tbl));
-      blocks.push(new Paragraph({ children: [], spacing: { before: 0, after: 120 } }));
+      blocks.push(dataTable(tbl), new Paragraph({ children: [], spacing: { before: 0, after: 0, line: 300, lineRule: EXACT } }));
       continue;
     }
-    // 表題（表は上に表題）
-    if (/^\*\*(表|Table)\s*[0-9]/.test(line)) {
-      blocks.push(captionParagraph(line, { keepNext: true, before: 160, after: 60 }));
-      i++;
-      continue;
-    }
-    // 別行立て数式
-    if (line.trim().startsWith("$$")) {
+    if (/^\*\*(表|Table)\s*[0-9]/.test(line)) { blocks.push(tableCaption(line)); i++; continue; }
+    if (line.trim().startsWith("$$")) {                           // 別行立て数式
       let s = line.trim();
       while (!(s.length > 2 && s.endsWith("$$"))) { i++; s += " " + lines[i].trim(); }
-      blocks.push(displayMath(s.slice(2, -2).trim()));
+      const dm = displayMath(s.slice(2, -2).trim());
+      dm.__math = true;
+      blocks.push(dm);
       i++;
       continue;
     }
-    // リスト
+    if (refs && /^\[\d+\]\./.test(line)) { blocks.push(referenceParagraph(line.trim())); i++; continue; }
     const lm = line.match(/^(\s*)(-|\d+\.)\s+(.*)$/);
-    if (lm) {
-      const ordered = lm[2] !== "-";
-      const inst = ++listInstance;
-      while (i < lines.length) {
-        const mm = lines[i].match(/^(\s*)(-|\d+\.)\s+(.*)$/);
-        if (!mm) break;
-        if (refs && mm[2] !== "-") blocks.push(referenceParagraph(mm[2].replace(".", ""), mm[3]));
-        else blocks.push(listParagraph(mm[3], mm[2] !== "-", inst));
-        i++;
-      }
-      continue;
-    }
-    // 通常段落（次の空行まで）
+    if (lm) { blocks.push(listItem(lm[3], lm[2] === "-" ? "•" : lm[2])); i++; continue; }
     const para = [];
     while (i < lines.length && lines[i].trim() !== "" && !/^(#|>|\||\$\$|-\s|\d+\.\s)/.test(lines[i].trim())) {
       para.push(lines[i].trim());
       i++;
     }
-    if (para.length) blocks.push(bodyParagraph(para.join(JA ? "" : " ")));
-    else i++;
+    if (para.length) {
+      const prevIsMath = blocks.length && blocks[blocks.length - 1].__math;
+      const continued = prevIsMath && (JA ? /^[ぁ-ん]/ : /^[a-z]/).test(para[0]);
+      blocks.push(bodyParagraph(para.join(JA ? "" : " "), { continued }));
+    } else i++;
   }
   return blocks;
 }
 
-// ---------------------------------------------------------------- 文書の組み立て
+// ---------------------------------------------------------------- 前付け（表紙・提出年月・署名欄・要旨）
 const read = (f) => fs.readFileSync(path.join(SRC, f), "utf8");
-const T = JA ? {
-  noteTitle: "この文書について",
-  legend: [
-    ["【実測】", COLORS.meas, "本研究で測定済みの値"],
-    ["【文献】", COLORS.lit, "文献値"],
-    ["【計算】", COLORS.calc, "計算・推定値"],
-    ["【予測】", COLORS.pred, "今後の実験の予測値（引用不可。実験後に必ず置き換える）"],
-    ["〔要記載〕〔要確認〕", null, "装置名などの書き込み箇所、書誌情報の未確認箇所（黄色）"],
-  ],
-  noteBody: [
-    "本書は修士論文の仮完成版 v0.1（2026年12月4日）である。2026年12月4日時点の実測データに、今後の実験（粗大粒材の700℃時効系列、DSCによる Ms 測定、中断引張後のEBSD、実験室XRD、TEM、SPring-8データの再解析）の結果を予測して書き込んでいる。",
-    "【予測】の値の一覧は、リポジトリの thesis/predictions_ledger.md（P1〜P20）にある。図は点線の枠と説明文で示している。枠の説明に従って図を作り、枠と差し替えること。",
-    "目次は自動目次である。開いたときに「フィールドを更新しますか」と表示されたら「はい」を選ぶ。表示されない場合は、目次を右クリックして「フィールド更新」→「目次をすべて更新する」を選ぶ。",
-    "このページは提出前に削除する。",
-  ],
-  title: [
-    { t: "令和8年度　修士論文", size: 14 },
-    { t: "", size: 12 },
-    { t: "V添加Fe-24Ni-0.5C準安定オーステナイト鋼における", size: 18, bold: true },
-    { t: "VC析出状態が変形誘起マルテンサイト変態に及ぼす影響", size: 18, bold: true },
-    { t: "", size: 12 },
-    { t: "Effect of VC Precipitation State on Deformation-Induced Martensitic Transformation", size: 11.5 },
-    { t: "in a V-Added Fe-24Ni-0.5C Metastable Austenitic Steel", size: 11.5 },
-    { t: "", size: 12 }, { t: "", size: 12 }, { t: "", size: 12 },
-    { t: "京都大学大学院工学研究科　材料工学専攻", size: 13 },
-    { t: "構造物性学研究室", size: 13 },
-    { t: "", size: 12 },
-    { t: "指導教員　辻 伸泰 教授", size: 13 },
-    { t: "", size: 12 },
-    { t: "関口 恒輝（Kouki Sekiguchi）", size: 15, bold: true },
-    { t: "", size: 12 }, { t: "", size: 12 },
-    { t: "提出　令和9年2月〔要記載：提出日〕", size: 12 },
-  ],
-  tocTitle: "目次",
-  header: "修士論文 仮完成版 v0.1",
-  frontSkip: ["目次"],
-} : {
-  noteTitle: "About this document",
-  legend: [
-    ["[MEAS]", COLORS.meas, "measured in this study"],
-    ["[LIT]", COLORS.lit, "literature value"],
-    ["[CALC]", COLORS.calc, "calculated or estimated"],
-    ["[PRED]", COLORS.pred, "predicted result of a future experiment (not citable; must be replaced)"],
-    ["[to be filled] [to be verified]", null, "information to be added, or bibliographic data not yet checked (yellow)"],
-  ],
-  noteBody: [
-    "This is provisional complete draft v0.1 of the master's thesis (4 December 2026). It combines the data measured up to 4 December 2026 with predicted results of the remaining experiments (700 °C aging series of the coarse-grained material, DSC measurement of Ms, EBSD after interrupted tensile tests, laboratory XRD, TEM, and re-analysis of the SPring-8 data).",
-    "The predicted values are listed in thesis/predictions_ledger.md (P1–P20) in the repository. Figures are shown as dashed boxes with a description; draw each figure as described and replace the box.",
-    "The table of contents is an automatic field. If Word asks whether to update fields when the file is opened, choose Yes. Otherwise right-click the table of contents and choose Update Field → Update entire table.",
-    "Delete this page before submission.",
-  ],
-  title: [
-    { t: "Master's Thesis, Academic Year 2026", size: 14 },
-    { t: "", size: 12 }, { t: "", size: 12 },
-    { t: "Effect of VC Precipitation State on", size: 18, bold: true },
-    { t: "Deformation-Induced Martensitic Transformation", size: 18, bold: true },
-    { t: "in a V-Added Fe-24Ni-0.5C Metastable Austenitic Steel", size: 18, bold: true },
-    { t: "", size: 12 }, { t: "", size: 12 }, { t: "", size: 12 }, { t: "", size: 12 },
-    { t: "Department of Materials Science and Engineering", size: 13 },
-    { t: "Graduate School of Engineering, Kyoto University", size: 13 },
-    { t: "Laboratory of Structural Materials Science", size: 13 },
-    { t: "", size: 12 },
-    { t: "Supervisor: Prof. Nobuhiro Tsuji", size: 13 },
-    { t: "", size: 12 },
-    { t: "Kouki Sekiguchi", size: 15, bold: true },
-    { t: "", size: 12 }, { t: "", size: 12 },
-    { t: "Submitted February 2027 [to be filled: date]", size: 12 },
-  ],
-  tocTitle: "Contents",
-  header: "Master's thesis — provisional draft v0.1",
-  frontSkip: ["Contents"],
+const frontMd = read("00_front_matter.md");
+const meta = {};
+for (const m of frontMd.matchAll(/^-\s*([^:：\n]+)[:：]\s*(.+)$/gm)) meta[m[1].trim()] = m[2].trim();
+const M = JA
+  ? { title: meta["題目"], sub: meta["英文題目"], sup: meta["指導教員"], school: meta["研究科"], dept: meta["専攻"],
+      name: meta["氏名"], date: meta["提出年月"] }
+  : { title: meta["Title"], sub: meta["Japanese title"], sup: meta["Supervisor"], school: meta["Graduate school"],
+      dept: meta["Department"], name: meta["Name"], date: meta["Submitted"] };
+const abstractMd = frontMd.split(/^# .*$/m)[2] || "";
+const spaced = (s) => [...s.replace(/\s+/g, "")].join(" ");    // 「関 口 恒 輝」のように1字ずつ空ける
+
+const TITLE_LINE = 320;   // 表紙の行送り16 pt。各行の位置はKang修論の表紙（上端からの距離）に合わせた
+const tp = (text, { size = 11, bold = false, align = AlignmentType.CENTER, before = 0, after = 0, font = F_TITLE, indent, line = TITLE_LINE } = {}) =>
+  new Paragraph({
+    alignment: align, indent,
+    spacing: { before, after, line, lineRule: EXACT },
+    children: text ? [new TextRun({ text, size: HP(size), bold, font })] : [],
+  });
+const titleText = (text, before) => new Paragraph({
+  alignment: AlignmentType.CENTER, indent: { left: 400, right: 400 },
+  spacing: { before, after: 0, line: TITLE_LINE, lineRule: EXACT },
+  children: [new TextRun({ text, size: HP(11), font: F_BODY })],
+});
+
+const frontPages = [
+  // 表紙（修士学位論文 約200 pt、題目 約293 pt、指導教員 約470 pt、研究科 約617 pt、氏名 約730 pt）
+  tp(spaced("修士学位論文"), { size: 16, bold: true, before: 2300, line: 480 }),
+  tp(spaced("題目"), { align: AlignmentType.LEFT, before: 1380 }),
+  titleText(M.title, 200),
+  titleText(`（${M.sub}）`, 160),
+  tp(`指導教員　　　　　${M.sup}`, { before: 1300 }),
+  tp(M.school, { before: 2600 }),
+  tp(`（${M.dept}）`, { before: 400 }),
+  tp(`${spaced("氏名")}　　　　${spaced(M.name)}`, { before: 1200 }),
+  // 提出年月・調査委員
+  new Paragraph({ pageBreakBefore: true, alignment: AlignmentType.CENTER, spacing: { before: 400, line: 400, lineRule: EXACT },
+                  children: [new TextRun({ text: `提出年月　　　　${M.date}`, size: HP(11), font: F_TITLE })] }),
+  tp(spaced("調査委員"), { bold: true, before: 10700 }),
+  // 署名欄（3本の線）
+  ...[0, 1, 2].map((k) => new Paragraph({
+    pageBreakBefore: k === 0,
+    indent: { left: 1440, right: 1440 },
+    spacing: { before: k === 0 ? 1100 : 420, after: 0, line: 400, lineRule: EXACT },
+    border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: "000000", space: 1 } },
+    children: [],
+  })),
+  // 要旨
+  new Paragraph({ pageBreakBefore: true, spacing: { before: 0, after: 120, line: 480, lineRule: EXACT },
+                  children: [new TextRun({ text: JA ? "要旨" : "Abstract", bold: true, size: HP(16), font: F_HEAD })] }),
+  ...convert(abstractMd),
+];
+
+// ---------------------------------------------------------------- 本文
+const CHAPTERS = ["01_introduction.md", "02_methods.md", "03_results.md", "04_discussion.md", "05_conclusions.md"];
+const bodyBlocks = [];
+CHAPTERS.forEach((f) => bodyBlocks.push(...convert(read(f))));
+bodyBlocks.push(...convert(read("06_references.md"), { refs: true }));
+const bodyToc = tocEntries;   // 要旨には見出しがないので、すべて本文の見出し
+
+// 目次の右端タブを本文幅に合わせる（docx の既定は Letter 幅）
+TableOfContents.prototype.getTabStopsForLevel = function () {
+  return [{ type: TabStopType.RIGHT, position: CONTENT_W, leader: "dot" }];
 };
 
-// 注記ページ
-const notePage = [
-  new Paragraph({ children: [new TextRun({ text: T.noteTitle, bold: true, size: HP(16), font: F_HEAD })],
-                  spacing: { after: 240 } }),
-  ...T.noteBody.map((s) => new Paragraph({ children: runsFromInline(s), spacing: { after: 160, line: LINE } })),
-  new Paragraph({ children: [new TextRun({ text: JA ? "数値の区分（文字色）" : "Classification of values (text color)",
-                  bold: true, size: HP(BODY_PT), font: F_HEAD })], spacing: { before: 240, after: 120 } }),
-  ...T.legend.map(([tag, col, desc]) => new Paragraph({
-    children: [new TextRun({ text: tag, bold: true, color: col || undefined, highlight: col ? undefined : "yellow",
-                             size: HP(BODY_PT), font: F_BODY }),
-               new TextRun({ text: "　" + desc, size: HP(BODY_PT), font: F_BODY })],
-    spacing: { after: 80 },
-  })),
-];
+function buildDoc(pages) {
+  const toc = new TableOfContents(JA ? "目次" : "Contents", {
+    headingStyleRange: "1-3",
+    beginDirty: !pages,
+    cachedEntries: bodyToc.map((e) => ({ title: e.title, level: e.level, page: pages ? (pages[e.key] ?? "") : "00" })),
+  });
+  const tocHead = new Paragraph({ pageBreakBefore: true, spacing: { before: 0, after: 120, line: 480, lineRule: EXACT },
+    children: [new TextRun({ text: JA ? "目次" : "Contents", bold: true, size: HP(14), font: F_HEAD })] });
+  const pageFooter = new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER,
+    children: [new TextRun({ children: ["-", PageNumber.CURRENT, "-"], size: HP(11), font: F_BODY })] })] });
+  const draftHeader = new Header({ children: [new Paragraph({ alignment: AlignmentType.RIGHT,
+    children: [new TextRun({ text: JA ? "下書き　【実測】青　【計算】緑　【文献】紫　【予測】赤　〔 〕未記入・要確認"
+                                      : "Draft — [MEAS] blue, [CALC] green, [LIT] purple, [PRED] red, [to be …] yellow",
+                             size: HP(8), color: "808080", font: F_BODY })] })] });
+  const tocStyle = (id, level) => ({
+    id, name: `toc ${level}`, basedOn: "Normal", next: "Normal",
+    run: { font: F_BODY, size: HP(BODY_PT) },
+    paragraph: { indent: { left: (level - 1) * 220 }, spacing: { before: 0, after: 0, line: LINE, lineRule: EXACT } },
+  });
+  const headingStyle = (id, name, size, before, after, outlineLevel, indentLeft = 0) => ({
+    id, name, basedOn: "Normal", next: "Normal", quickFormat: true,
+    run: { font: F_HEAD, size: HP(size), bold: true, color: "000000" },
+    paragraph: { spacing: { before, after, line: Math.max(LINE, HP(size) * 30), lineRule: EXACT }, indent: { left: indentLeft },
+                 keepNext: true, keepLines: true, outlineLevel },
+  });
+  return new Document({
+    creator: M.name,
+    title: M.title,
+    features: { updateFields: !pages },
+    styles: {
+      default: { document: { run: { font: F_BODY, size: HP(BODY_PT) } } },
+      paragraphStyles: [
+        headingStyle("Heading1", "Heading 1", HEAD_SIZE[0], 0, 120, 0, 560),
+        headingStyle("Heading2", "Heading 2", HEAD_SIZE[1], 200, 0, 1),
+        headingStyle("Heading3", "Heading 3", HEAD_SIZE[2], 120, 0, 2),
+        tocStyle("TOC1", 1), tocStyle("TOC2", 2), tocStyle("TOC3", 3),
+      ],
+    },
+    numbering: { config: [{ reference: "bullet", levels: [{ level: 0, format: LevelFormat.BULLET, text: "•",
+      alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 440, hanging: 440 } } } }] }] },
+    sections: [{
+      properties: { page: { size: { width: PAGE_W, height: PAGE_H },
+        margin: { top: MARGIN, bottom: MARGIN, left: MARGIN, right: MARGIN, header: 850, footer: 1191 },
+        pageNumbers: { start: 1 } } },
+      footers: { default: pageFooter },
+      headers: DRAFT ? { default: draftHeader } : undefined,
+      children: [...frontPages, tocHead, toc, ...bodyBlocks],
+    }],
+  });
+}
 
-// 表紙
-const titlePage = [
-  new Paragraph({ children: [], spacing: { before: 1800 } }),
-  ...T.title.map((l) => new Paragraph({
-    alignment: AlignmentType.CENTER,
-    children: l.t ? runsFromInline(l.t, { size: l.size, bold: l.bold, font: l.bold ? F_HEAD : F_BODY }) : [],
-    spacing: { after: 80 },
-  })),
-];
+// ---------------------------------------------------------------- 2パス組版（目次の頁番号を埋める）
+const norm = (s) => s.normalize("NFKC").replace(/\s+/g, "");
+bodyToc.forEach((e) => { e.key = norm(e.title); });
 
-// 前付け（要旨・記号・試料記号）。ファイル先頭の注記・表紙・手動目次は除く
-let front = read("00_front_matter.md");
-front = front.replace(/^#\s.*\n/, "");                               // ファイル見出し
-front = front.replace(/^>.*\n(?:>.*\n)*/m, "");                      // 冒頭の注記
-front = front.replace(/<div align="center">[\s\S]*?<\/div>/, "");    // 表紙
-front = front.replace(/^- .*08_references\.md.*$/gm, "");             // 参照先の注記（Markdown用）
-// 目次を要旨の後に入れる
-const tocBlocks = [
-  new Paragraph({ heading: HeadingLevel.HEADING_1, pageBreakBefore: true,
-                  children: [new TextRun({ text: T.tocTitle, bold: true, size: HP(16), font: F_HEAD })] }),
-  new TableOfContents(T.tocTitle, { hyperlink: true, headingStyleRange: "1-2" }),
-];
-// 要旨の後に目次を入れる（要旨の範囲は Markdown の見出しで切り分ける）
-const abstractMd = front.split(/\n## /)[1] ? "## " + front.split(/\n## /)[1] : "";
-const restMd = front.split(/\n## /).slice(2).map((s) => "## " + s).join("\n");
-const abstractBlocks = convert(abstractMd, { demote: 1, firstNoBreak: true });
-const restBlocks = convert(restMd, { demote: 1, skipSections: T.frontSkip });
+function findPages(pdfText) {
+  const pages = pdfText.split("\f").map((p) => p.split("\n").map(norm).filter(Boolean));
+  const out = {};
+  // 目次の頁を飛ばすため、最初の章見出しと完全に一致する行がある頁から探し始める
+  let cur = pages.findIndex((ls) => ls.includes(bodyToc[0].key));
+  if (cur < 0) return null;
+  for (const e of bodyToc) {
+    const num = e.key.match(/^(第\d+章|Chapter\d+|\d+(?:\.\d+)*)/);
+    for (let p = cur; p < pages.length; p++) {
+      const hit = pages[p].some((l) => l === e.key ||
+        (num && l.startsWith(num[1]) && l.length >= Math.min(12, e.key.length) && e.key.startsWith(l)));
+      if (hit) { out[e.key] = String(p + 1); cur = p; break; }
+    }
+  }
+  return out;
+}
 
-// 本文
-const chapters = ["01_introduction.md", "02_methods.md", "03_process_constraint.md", "04_fine_grained.md",
-  "05_coarse_grained.md", "06_discussion.md", "07_conclusions.md"];
-const bodyBlocks = [];
-chapters.forEach((f, k) => bodyBlocks.push(...convert(read(f), { firstNoBreak: k === 0 })));
-bodyBlocks.push(...convert(read("08_references.md"), { refs: true }));
-
-// ---------------------------------------------------------------- スタイルと番号
-const headingStyle = (size, before, after, outlineLevel) => ({
-  run: { font: F_HEAD, size: HP(size), bold: true, color: "000000" },
-  paragraph: { spacing: { before, after }, keepNext: true, keepLines: true, outlineLevel },
-});
-const footer = () => new Footer({
-  children: [new Paragraph({ alignment: AlignmentType.CENTER,
-    children: [new TextRun({ children: [PageNumber.CURRENT], size: HP(10), font: F_BODY })] })],
-});
-const header = new Header({
-  children: [new Paragraph({ alignment: AlignmentType.RIGHT,
-    children: [new TextRun({ text: T.header, size: HP(8), color: "808080", font: F_BODY })] })],
-});
-const pageProps = (extra = {}) => ({
-  page: { size: { width: PAGE_W, height: 16838 },
-          margin: { top: 1418, bottom: 1418, left: MARGIN_L, right: MARGIN_R, header: 709, footer: 709 },
-          ...extra },
-});
-
-const doc = new Document({
-  creator: "Kouki Sekiguchi",
-  title: JA ? "修士論文 仮完成版 v0.1" : "Master's thesis provisional draft v0.1",
-  features: { updateFields: true },
-  styles: {
-    default: { document: { run: { font: F_BODY, size: HP(BODY_PT) } } },
-    paragraphStyles: [
-      { id: "Heading1", name: "Heading 1", basedOn: "Normal", next: "Normal", quickFormat: true,
-        ...headingStyle(16, 0, 360, 0) },
-      { id: "Heading2", name: "Heading 2", basedOn: "Normal", next: "Normal", quickFormat: true,
-        ...headingStyle(13, 360, 160, 1) },
-      { id: "Heading3", name: "Heading 3", basedOn: "Normal", next: "Normal", quickFormat: true,
-        ...headingStyle(11.5, 240, 120, 2) },
-      { id: "Heading4", name: "Heading 4", basedOn: "Normal", next: "Normal", quickFormat: true,
-        ...headingStyle(11, 200, 80, 3) },
-    ],
-  },
-  numbering: {
-    config: [
-      { reference: "bullet", levels: [{ level: 0, format: LevelFormat.BULLET, text: "•", alignment: AlignmentType.LEFT,
-        style: { paragraph: { indent: { left: 567, hanging: 283 } } } }] },
-      { reference: "num", levels: [{ level: 0, format: LevelFormat.DECIMAL, text: "%1.", alignment: AlignmentType.LEFT,
-        style: { paragraph: { indent: { left: 567, hanging: 397 } } } }] },
-    ],
-  },
-  sections: [
-    { properties: pageProps(), children: notePage },
-    { properties: pageProps(), children: titlePage },
-    { properties: { ...pageProps({ pageNumbers: { start: 1, formatType: NumberFormat.LOWER_ROMAN } }) },
-      footers: { default: footer() }, headers: { default: header },
-      children: [...abstractBlocks, ...tocBlocks, ...restBlocks] },
-    { properties: { ...pageProps({ pageNumbers: { start: 1, formatType: NumberFormat.DECIMAL } }) },
-      footers: { default: footer() }, headers: { default: header },
-      children: bodyBlocks },
-  ],
-});
-
-Packer.toBuffer(doc).then((buf) => {
+async function main() {
+  let pages = null;
+  if (PAGINATE) {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "thesis_"));
+    try {
+      const pass1 = path.join(tmp, "pass1.docx");
+      fs.writeFileSync(pass1, await Packer.toBuffer(buildDoc(null)));
+      const cmd = (process.env.SOFFICE_CMD || "soffice").split(" ");
+      execFileSync(cmd[0], [...cmd.slice(1), `-env:UserInstallation=file://${tmp}/profile`, "--headless",
+        "--convert-to", "pdf", "--outdir", tmp, pass1], { stdio: "ignore", env: { ...process.env, SAL_USE_VCLPLUGIN: "svp" } });
+      execFileSync("pdftotext", [path.join(tmp, "pass1.pdf"), path.join(tmp, "pass1.txt")]);
+      pages = findPages(fs.readFileSync(path.join(tmp, "pass1.txt"), "utf8"));
+      const missing = bodyToc.filter((e) => !pages || !pages[e.key]).map((e) => e.title);
+      if (missing.length) console.warn("頁番号が見つからない見出し:", missing.join(" / "));
+    } catch (err) {
+      console.warn("2パス組版を省略しました（LibreOfficeまたはpdftotextが使えません）:", err.message.split("\n")[0]);
+      pages = null;
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  }
+  const buf = await Packer.toBuffer(buildDoc(pages));
   fs.mkdirSync(path.dirname(path.resolve(OUT)), { recursive: true });
   fs.writeFileSync(OUT, buf);
-  console.log("wrote", OUT, buf.length, "bytes");
-});
+  console.log("wrote", OUT, buf.length, "bytes", pages ? "(目次の頁番号入り)" : "(目次は Word で更新)");
+}
+main();
