@@ -38,6 +38,7 @@ const REQUIRED_FILES = [
   "scripts/verify_docs.js",
   "scripts/build_wh_template.py",
   "scripts/spring8_r_calculator.py",
+  "scripts/spring8_texture_weighted_fraction.py",
 ];
 
 const RULE_BYTE_CAP = 24000;

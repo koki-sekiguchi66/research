@@ -28,7 +28,8 @@ research/
 ├── scripts/
 │   ├── verify_docs.js               # リンク切れ・フロントマター・ルール容量の自動検証スクリプト
 │   ├── build_wh_template.py         # 加工硬化率自動計算Excelテンプレート(.xlsx)生成スクリプト
-│   └── spring8_r_calculator.py      # SPring-8 BL13XU用 厳密Cromer-Mann R値・回折角計算スクリプト
+│   ├── spring8_r_calculator.py      # SPring-8 BL13XU用 厳密Cromer-Mann R値・回折角計算スクリプト
+│   └── spring8_texture_weighted_fraction.py  # 相分率3規約（等重み/研究室規約/方位求積重み）＋反射除外幅
 ├── .claude/
 │   ├── commands/sync-docs.md        # 手動同期用 /sync-docs コマンド
 │   └── skills/                      # Claude Code用 Skills（自動ドキュメント同期・解析SOP）
