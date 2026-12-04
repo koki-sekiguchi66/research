@@ -70,6 +70,7 @@
 | **修論全7章構成・比較主軸・副査対応・ISIJ発表・スライド/フォント規約・セミナー** | [docs/10_thesis_blueprint_and_presentations.md](./docs/10_thesis_blueprint_and_presentations.md) |
 | **格子欠陥・転位論（22枚講義導出）・結晶方位回転行列・K-S/N-W・デンドライト凝固** | [docs/11_solid_state_physics_and_coursework.md](./docs/11_solid_state_physics_and_coursework.md) |
 | **残タスク確認・進捗管理・ドキュメント更新履歴** | [docs/12_changelog_and_open_tasks.md](./docs/12_changelog_and_open_tasks.md) |
+| **修論本文（仮完成版）の執筆・【予測】値の置き換え** | [thesis/README.md](./thesis/README.md)（予測値台帳 [thesis/predictions_ledger.md](./thesis/predictions_ledger.md)） |
 
 ---
 

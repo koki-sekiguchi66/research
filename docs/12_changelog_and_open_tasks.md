@@ -40,6 +40,13 @@ status: stable
 - [ ] **1250℃×1.5 / 2 / 3 min 粗大粒材の粒径算出法の確認**:
   - 2026-12-04 ResearchReport p.17 の `70 / 85 / 160 µm` が低倍SE像のECDかEBSD Σ3除外ECDかを確認し、既存の `80–100 µm` と統一する。2→3 minでの急増（85→160 µm）がV偏析帯の残存VCピン止め解除による一部粒の急成長かを組織で確認する（参照：[03_annealing_recrystallization_and_furnace.md](./03_annealing_recrystallization_and_furnace.md) §1）。
 
+- [ ] **1100℃×10 min 焼鈍まま材・700℃×600 min 時効材のDSC $M_s$**:
+  - 修論仮完成版では −65 / −45 ℃ と予測（[thesis/predictions_ledger.md](../thesis/predictions_ledger.md) P4）。CG系列と同じ冷却条件（`1℃/min`、Maoと同じ定義）で測る。
+- [ ] **粗大粒 700℃×1200 min 材（CG-A1200）の作製**:
+  - 析出完了の確認（実験室XRDの Δa 飽和）とDSC $M_s$ 用。引張は不要（P8・P10・P11）。
+- [ ] **900/1000℃×300 min 時効材の引張再試験**:
+  - 300 minバッチのみ延性が低い問題の切り分け。仮完成版では FG1000-A300 の YS を `440 ± 20 MPa` と予測（P6）。
+
 ### C. 条件・予約次第で実施（補強・審査防御項目）
 - [ ] **TEM観察（最大2条件絞り込み）**:
   - 予約枠が取れた場合、**① `1100℃×10 min → 700℃×600 min` 時効材** と **② `粗大粒1250℃×2 min → 700℃ピーク時効` 材** の抽出レプリカ（＋可能なら薄膜STEM-EDSでVC中Fe固溶有無確認）を実施する（0条件でも修論論理は成立；参照：[06_microstructure_bse_edx_tem.md](./06_microstructure_bse_edx_tem.md) §6）。
@@ -70,3 +77,7 @@ status: stable
   - `09` §4.2 に `num 1–420` 0固定の不連続（未解決）を追記、§4.3 に集合組織の強さ（I/R 最大/最小約560倍）と3規約 A/B/C の定義・定数（$a_{\alpha'} = 2.887$ Å、$x_{\text{Ni}} = 0.232$）・50〜100 s 刻みの値と幅を新設（採用は C）、§4.4 に DIC 伸び計 E0 との同期と換算値、§4.5 に Kang・Mao との同一ひずみ比較と保守的結論・交絡を新設。
   - `09` §5 を最新版4本のコード検証結果（γ固定・prev_residual・TypeError・Lüders の `else` 抜け・列名ずれ）とアプリの現仕様（`_initial.xlsx` 正本化、ベースライン4方式、エンジン準拠リペア、冷延フロー、解析範囲・破断推定）に更新。
   - `scripts/spring8_texture_weighted_fraction.py`（3規約＋LOO幅の再現スクリプト）を追加し、`verify_docs.js` の必須ファイルに登録。`index` §2 ⑧・`CLAUDE.md` §2・`xrd-ebsd-bse-analysis` スキルに採用規約を反映。
+
+- **2026-12-04（修論仮完成版 v0.1 の作成）**:
+  - `thesis/` を新設し、修論の仮完成版を日本語（`thesis/ja/`）・英語（`thesis/en/`）の章別Markdownで作成。今後の実験（CG 700℃時効系列、DSC $M_s$、中断EBSD、実験室XRD、TEM、SPring-8再解析）の結果を予測して記載し、予測値は `thesis/predictions_ledger.md`（P1–P20）と `thesis/scripts/predict_values.py` で管理。
+  - `01` にMao *JMRT* 17 の出発材DSC $M_s \approx -25℃$（冷却1℃/min）と、研究室V無し材2点からのMs校正式を追記。`10` に §1.4（仮完成版の構成・仮定・結論骨格）を新設。`12` にDSC（FG1100）・CG-A1200作製・300 min材再試験のタスクを追加。
