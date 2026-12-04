@@ -24,6 +24,7 @@ research/
 │   ├── 10_thesis_blueprint_and_presentations.md
 │   ├── 11_solid_state_physics_and_coursework.md
 │   └── 12_changelog_and_open_tasks.md
+├── 台本/                            # 学会・ゼミ発表の台本（ISIJ第192回秋季、12/4ゼミ詳細版など）
 ├── scripts/
 │   ├── verify_docs.js               # リンク切れ・フロントマター・ルール容量の自動検証スクリプト
 │   ├── build_wh_template.py         # 加工硬化率自動計算Excelテンプレート(.xlsx)生成スクリプト
