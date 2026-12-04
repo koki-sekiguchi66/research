@@ -81,3 +81,8 @@ status: stable
 - **2026-12-04（修論仮完成版 v0.1 の作成）**:
   - `thesis/` を新設し、修論の仮完成版を日本語（`thesis/ja/`）・英語（`thesis/en/`）の章別Markdownで作成。今後の実験（CG 700℃時効系列、DSC $M_s$、中断EBSD、実験室XRD、TEM、SPring-8再解析）の結果を予測して記載し、予測値は `thesis/predictions_ledger.md`（P1–P20）と `thesis/scripts/predict_values.py` で管理。
   - `01` にMao *JMRT* 17 の出発材DSC $M_s \approx -25℃$（冷却1℃/min）と、研究室V無し材2点からのMs校正式を追記。`10` に §1.4（仮完成版の構成・仮定・結論骨格）を新設。`12` にDSC（FG1100）・CG-A1200作製・300 min材再試験のタスクを追加。
+
+- **2026-12-04（Word版の生成スクリプトとGit運用規約）**:
+  - `thesis/scripts/build_docx.js` を追加（章別Markdown → Word。表・図の枠・数式・区分タグの色分け・自動目次に対応）。出力先 `thesis/build/` を `.gitignore` に追加し、`verify_docs.js` の必須ファイルに `thesis/` の4ファイルを登録。
+  - `CLAUDE.md` §5・`AGENTS.md`・`research-doc-sync` スキル（Step 6 新設）・`/sync-docs` に、作業完了時は確認なしで `main` へ直接コミット・プッシュする既定動作と、その確認項目・例外を規定。
+

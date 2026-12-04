@@ -39,6 +39,10 @@ const REQUIRED_FILES = [
   "scripts/build_wh_template.py",
   "scripts/spring8_r_calculator.py",
   "scripts/spring8_texture_weighted_fraction.py",
+  "thesis/README.md",
+  "thesis/predictions_ledger.md",
+  "thesis/scripts/predict_values.py",
+  "thesis/scripts/build_docx.js",
 ];
 
 const RULE_BYTE_CAP = 24000;

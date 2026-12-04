@@ -17,3 +17,6 @@ Desktop.ini
 ~$*.xlsx
 ~$*.docx
 ~$*.pptx
+
+# Generated thesis outputs (rebuild with thesis/scripts/build_docx.js)
+thesis/build/

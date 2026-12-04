@@ -17,6 +17,7 @@
 | 謝辞・参考文献 | [ja/08_references.md](./ja/08_references.md) | [en/08_references.md](./en/08_references.md) |
 | 予測値台帳 | [predictions_ledger.md](./predictions_ledger.md) | （日本語のみ） |
 | 予測値の計算 | [scripts/predict_values.py](./scripts/predict_values.py) | |
+| Word版の生成 | [scripts/build_docx.js](./scripts/build_docx.js) | 同左（`en` を指定） |
 
 分量の目安（v0.1）：日本語版の本文は約3.7万字（表と図の枠を除く）、英語版は約2万語（表・図の枠を含む）。図25枚、表19枚。
 
@@ -41,6 +42,12 @@
 3. 本文（日英とも）の【予測】を実測値に置き換え、区分を【実測】に変える。日英で同じ箇所を直す。
 4. 結果が予測と違う場合は、第5章末と第7章末の「分岐メモ」に従って考察と結論を書き換える。
 5. 新しい実測値は `docs/` の該当ファイルにも反映する（[CLAUDE.md](../CLAUDE.md) §4）。数値の正本は `docs/` であり、修論本文と食い違わないようにする。
+6. Word版が必要なときは、Markdownを直した後に再生成する（出力先の `thesis/build/` はコミットしない）。
+   ```bash
+   node thesis/scripts/build_docx.js ja thesis/build/修士論文_仮完成版_日本語.docx
+   node thesis/scripts/build_docx.js en thesis/build/Master_thesis_draft_English.docx
+   ```
+   体裁：A4・左余白30 mm、本文 游明朝11 pt（英語版 Times New Roman 12 pt）、見出し 游ゴシック、前付けはローマ数字・本文はアラビア数字のページ番号、1ページ目に数値区分の色の凡例（提出前に削除）。【予測】赤・【実測】青・【計算】緑・【文献】紫、〔要記載〕〔要確認〕は黄色マーカー。図の枠は点線の表、数式は上付き・下付き文字のテキスト（Wordの数式オブジェクトではない）。目次は自動目次で、開いたときにフィールド更新が必要。
 
 ## 物語の骨格（何を主張する修論か）
 

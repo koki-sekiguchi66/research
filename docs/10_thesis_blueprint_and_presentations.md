@@ -44,6 +44,7 @@ EBSD（最表面のみ・強歪み部の非指数化により $\alpha'$ が低�
 - **予測の主な仮定** `[計算・推定]`: 700℃析出率 $X = 1-\exp(-t/220\,\text{min})$、Ms校正 $M_s = -25 - 210(C_\text{m}-0.30)$ ℃、力学的Ms低下 $-0.04\,\text{K/MPa}\times\Delta\sigma_\text{ppt}$、CG TEM径 6/9/14/20 nm、固溶強化 C 354・V 18.5 MPa/mass%（要原典確認）。
 - **仮完成版の結論骨格**（粗大粒系列は予測）: ①単一焼鈍窓の不在 → ②Msの変化は化学的効果が支配（ピーク時効で化学+27 K・力学−12 K）→ ③DIMT開始応力は実測Msで一本の直線 $\sigma_\text{onset} \approx 990 - 19.5(M_s+65)$ MPa → ④DIMTではMsに表れない後期加速の抑制（FG1100時効材とKangの加速比1.7対2.4は既存データからの計算）→ ⑤ $\sigma_\text{onset}$–$\sigma_\text{instab}$ マップでCG-0早期破断・FG1100-0平坦部・時効による回復を統一説明。
 - **既存データからの新しい計算値**: FG1100時効の析出強化 ≈ `79 MPa`（ΔYS +40 ＋ C減少による固溶強化低下 −39）、Hall–Petch（Chen式）からの差の分解（CG-0: C +67, V +14, 残差 +10 MPa）。
+- **Word版**: [thesis/scripts/build_docx.js](../thesis/scripts/build_docx.js)（docx-js）で章別Markdownから生成する（`node thesis/scripts/build_docx.js ja|en 出力.docx`、出力は `thesis/build/` でコミットしない）。v0.1は日本語44ページ・英語55ページ（A4、図枠込み）。
 - **分岐メモ**: 第5章末・第7章末に、Msが校正式と一致した場合／後期加速に差がない場合／時効材も早期破断した場合などの書き換え方を記載。
 
 ---
