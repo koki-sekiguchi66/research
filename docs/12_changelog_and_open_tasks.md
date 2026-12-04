@@ -30,6 +30,9 @@ status: stable
 - [ ] **粗大粒時効材のDSC $M_s$ 測定および少数点の実験室XRD格子定数測定**:
   - DSC（仲谷と同一冷却条件、$n \ge 3$）で $M_s$ 変化を追い、実験室XRD（室温電解研磨2〜3回反復で `10–20 µm以上` 除去＋試料回転＋Si内部標準＋Nelson–Riley法）で母相格子定数低下を確認する（参照：[05_sample_prep_polishing_and_cutting.md](./05_sample_prep_polishing_and_cutting.md) §1）。
 
+- [ ] **1250℃×1.5 / 2 / 3 min 粗大粒材の粒径算出法の確認**:
+  - 2026-12-04 ResearchReport p.17 の `70 / 85 / 160 µm` が低倍SE像のECDかEBSD Σ3除外ECDかを確認し、既存の `80–100 µm` と統一する。2→3 minでの急増（85→160 µm）がV偏析帯の残存VCピン止め解除による一部粒の急成長かを組織で確認する（参照：[03_annealing_recrystallization_and_furnace.md](./03_annealing_recrystallization_and_furnace.md) §1）。
+
 ### C. 条件・予約次第で実施（補強・審査防御項目）
 - [ ] **TEM観察（最大2条件絞り込み）**:
   - 予約枠が取れた場合、**① `1100℃×10 min → 700℃×600 min` 時効材** と **② `粗大粒1250℃×2 min → 700℃ピーク時効` 材** の抽出レプリカ（＋可能なら薄膜STEM-EDSでVC中Fe固溶有無確認）を実施する（0条件でも修論論理は成立；参照：[06_microstructure_bse_edx_tem.md](./06_microstructure_bse_edx_tem.md) §6）。
@@ -46,3 +49,8 @@ status: stable
   - Claude上の全研究チャット（約305件・Artifact・スクリプト含む）およびプロジェクトメモリ全文を監査し、`docs/index.md` および `docs/01`〜`12` のテーマ別13ファイル体系を構築。
   - Excel加工硬化率自動計算テンプレート全数式・Python生成コード、Origin日本語版（2軸グラフ・SG微分・対数軸 `t=0`・エラーバー・デジタイザ・Mao比較）、TSL OIM Analysis操作、ImageJマクロ・Python・Kritaブラインド修正、VIC-2D（DIC）、TG-2250 `heatup.py`、SPring-8 Cromer–Mann計算コード等の詳細実務手順を完全収録。
   - ソルトバス脱炭（無視可能・旧 $\alpha'$ は `-20℃` 電解研磨起因）、室温電解研磨（`18–20 V × 20 s`）とバルクHV1/実験室XRD前処理、粒径/VC定量値の世代統一、V無し検量線による平衡仮定不要の3段階母相C推定（`0.42 → 0.31 mass%`）、静的4本VC同定、同族反射比診断などの最新到達見解へ一本化し旧矛盾を解消。
+
+- **2026-12-04（12/4 ResearchReport ゼミ準備・台本ディレクトリ新設）**:
+  - リポジトリ直下に `台本/` を新設し、ISIJ第192回秋季の最終台本（本人Word版をスライド対応づけ・誤字修正）と、12/4ゼミの詳細・網羅版台本を収録（`台本/README.md`）。
+  - `09` §2.2 にDyson–Holmes係数の出どころとV係数感度（ΔC 0.09–0.13）、§3.2 にセメンタイトのPbnm↔Pnma指数対応・Fe位相そろい度による強度説明・グラファイト002最強の理由を追記。`10` §2.3 に12/4ゼミの論理順と質疑対策を追記。
+  - 12/4報告の粗大粒材粒径（1250℃×1.5/2/3 min＝70/85/160 µm）を `03`・`08`・`index`・`CLAUDE.md` に併記（算出法要確認のタスクを追加）。
