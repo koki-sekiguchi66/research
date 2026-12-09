@@ -26,6 +26,8 @@ status: stable
   2. 完全弾性域内の **`150 MPa` 相当荷重**（断面 `1×2 mm` なら `300 N`）まで低速で予荷重を掛け、肩を完全着座させる。
   3. **`20〜30 MPa`** まで除荷し、その状態で **変位（ストローク）のみゼロリセットし、荷重（ロードセル）は絶対にtare（ゼロ点調整）しない** で本試験を開始する。
   4. 解析時に弾性直線部の最小二乗フィット直線が原点 $(0, 0)$ を通るよう横軸ひずみオフセットを差し引く。
+- **既に滑りが入った生データの後処理（スクリプト）**: [scripts/tensile_remove_jig_slip.py](../scripts/tensile_remove_jig_slip.py) は、島津Trapeziumの出力CSV（`Time, Force, Stroke` と試験片寸法の行を含む）から、弾性直線部（荷重 `300〜1500 N`）にストローク–荷重の直線を当てはめ、荷重0へ外挿したストローク $s_0$ を原点として差し引き、それより前の滑り区間を捨てる。破断後の急落点も除き、`Nominal strain (stroke)`（$=(s-s_0)/L_0$、$L_0 = 7.5$ mm）と `Nominal stress`（MPa）の2列（2行目に単位）を出力するので、Originへそのまま取り込める。実行は `python scripts/tensile_remove_jig_slip.py 入力.csv 出力.csv`。試験機のメソッド設定がGL `10.0 mm` のままでも、スクリプトは $L_0 = 7.5$ mm で換算する。
+  - 2026-12-09の試験（`1.712×1.911 mm`）では $s_0 = 0.517$ mm（滑り約 `0.5 mm`・約 `29 MPa` で荷重一定）、除外316点、UTS `1216.5 MPa`、見かけの弾性率 `約15 GPa`（装置のたわみを含むので、伸びはDICか標点距離の実測で補正する）。
 - **中断引張試験の目標ひずみ早見表（均一変形 $e = \exp(\varepsilon) - 1$）**:
   - $\varepsilon = 0.05 \Rightarrow e = \mathbf{0.05127}$ ／ $\varepsilon = 0.10 \Rightarrow e = \mathbf{0.10517}$ ／ $\varepsilon = 0.15 \Rightarrow e = \mathbf{0.16183}$ ／ $\varepsilon = 0.20 \Rightarrow e = \mathbf{0.22140}$ ／ $\varepsilon = 0.30 \Rightarrow e = \mathbf{0.34986}$ ／ $\varepsilon = 0.40 \Rightarrow e = \mathbf{0.49182}$（ストローク停止時は初期プラトー分 $+e_{\text{plateau}}$ を加算）。
 
