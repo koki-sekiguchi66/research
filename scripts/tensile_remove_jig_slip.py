@@ -2,16 +2,22 @@
 ストローク換算の公称ひずみと公称応力の2列CSVを作る。
 滑り区間の除去: 弾性直線部（荷重300〜1500 N）にストローク–荷重の直線を当てはめ、
 荷重0となるストロークを原点として差し引き、それより前の点を捨てて (0, 0) を先頭に置く。"""
-import csv, sys
+import argparse, csv
 import numpy as np
 
-SRC, OUT = sys.argv[1], sys.argv[2]
-L0 = 7.5                      # 標点距離 mm（研究室規約。試験機の設定値10 mmは使わない）
+ap = argparse.ArgumentParser()
+ap.add_argument("src"); ap.add_argument("out")
+ap.add_argument("--L0", type=float, default=7.5, help="標点距離 mm（既定7.5。試験片形状に合わせて指定）")
+ap.add_argument("--thickness", type=float, help="板厚 mm（省略時はCSVの値）")
+ap.add_argument("--width", type=float, help="幅 mm（省略時はCSVの値）")
+args = ap.parse_args()
+SRC, OUT, L0 = args.src, args.out, args.L0
 FIT_LO, FIT_HI = 300.0, 1500.0  # 弾性直線部の荷重範囲 N
 
 rows = list(csv.reader(open(SRC, encoding="ascii")))
 size = next(r for r in rows if r and r[0] == "1 _ 1" and len(r) >= 4)
-t, w = float(size[1]), float(size[2])
+t = args.thickness or float(size[1])
+w = args.width or float(size[2])
 A = t * w
 k = next(i for i, r in enumerate(rows) if r and r[0] == "sec")
 d = np.array([[float(r[1]), float(r[2])] for r in rows[k + 1:] if len(r) >= 3 and r[0]])
