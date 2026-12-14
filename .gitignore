@@ -20,3 +20,6 @@ Desktop.ini
 
 # Generated thesis outputs (rebuild with thesis/scripts/build_docx.js)
 thesis/build/
+
+# Generated slide-plan decks (rebuild with 台本/scripts/*.js)
+台本/build/
