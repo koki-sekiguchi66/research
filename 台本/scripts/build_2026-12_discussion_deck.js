@@ -4,12 +4,13 @@
  *
  * 使い方（pptxgenjs が require できる環境で）:
  *   NODE_PATH=<pptxgenjs を入れた node_modules> \
- *     node 台本/scripts/build_2026-12_discussion_deck.js [12/4 ResearchReport の PDF パス]
+ *     node 台本/scripts/build_2026-12_discussion_deck.js [12/4 ResearchReport の PDF パス、またはそのサムネイル p-XX.jpg のフォルダ]
  *
  * - 出力: 台本/build/Sekiguchi_Discussion_2026-12_slide-plan.pptx（.gitignore 済み、コミットしない）
  * - 既存スライド（12/4 ResearchReport）を流用するページは「12/04 p.X」のカードで示す。
  *   PDF のパスを渡すと pdftoppm でサムネイルを作って貼る（渡さなければ枠だけ）。
- * - 各スライドのノートには 台本/2026-12_Discussion_台本とスライド構成案.md の「読み上げ」を入れる。
+ * - 各スライドのノートには 台本/2026-12_Discussion_読み上げ台本.md の読み上げ文を入れる。
+ * - Today's Message（冒頭で結論を先に言うスライド）は置かない（CLAUDE.md §1-4）。
  * - 環境変数 PPTX_APPLY_THEME に apply_theme.js（pptx スキル付属）のパスを入れると、
  *   テーマの色・名前も書き込む（無くてもスライドの見た目は同じ）。
  */
@@ -21,25 +22,22 @@ const { execFileSync } = require('child_process');
 const pptxgen = require('pptxgenjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SCRIPT_MD = path.join(ROOT, '台本', '2026-12_Discussion_台本とスライド構成案.md');
+const SCRIPT_MD = path.join(ROOT, '台本', '2026-12_Discussion_読み上げ台本.md');
 const OUT_DIR = path.join(ROOT, '台本', 'build');
 const OUT = path.join(OUT_DIR, 'Sekiguchi_Discussion_2026-12_slide-plan.pptx');
 const PDF = process.argv[2];
 
 // ---------------------------------------------------------------- 台本の読み上げ
 function loadReadouts(md) {
+  // 読み上げ台本は「## Sxx タイトル」の下に読み上げ文だけが続く形式
   const map = {};
   for (const part of md.split(/^## /m)) {
     const id = part.match(/^(S\d\d|B\d)\b/);
     if (!id) continue;
-    const r = part.match(/### 読み上げ\n([\s\S]*?)(?=\n### |\n---|$)/);
-    if (r) {
-      map[id[1]] = r[1].trim()
-        .replace(/\*\*/g, '')
-        .replace(/`/g, '')
-        .replace(/\$M_s\$/g, 'Ms')
-        .replace(/\$([^$]*)\$/g, '$1');
-    }
+    const body = part.split('\n').slice(1).join('\n')
+      .split(/^---\s*$/m)[0]
+      .trim();
+    if (body) map[id[1]] = body.replace(/\*\*/g, '').replace(/`/g, '');
   }
   return map;
 }
@@ -47,8 +45,12 @@ const READ = loadReadouts(fs.readFileSync(SCRIPT_MD, 'utf8'));
 
 // ---------------------------------------------------------------- 12/4 のサムネイル
 let thumbDir = null;
-if (PDF && fs.existsSync(PDF)) {
+let thumbTmp = false; // 自分で作った一時フォルダだけを最後に消す
+if (PDF && fs.existsSync(PDF) && fs.statSync(PDF).isDirectory()) {
+  thumbDir = PDF; // 既に作ったサムネイル（p-01.jpg …）のフォルダ
+} else if (PDF && fs.existsSync(PDF)) {
   thumbDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rr1204-'));
+  thumbTmp = true;
   execFileSync('pdftoppm', ['-jpeg', '-r', '80', PDF, path.join(thumbDir, 'p')]);
 }
 function thumb(n) {
@@ -322,37 +324,11 @@ reuse({ id: 'S04', page: 4, section: 'Introduction', title: 'Background: Strengt
   notes(s, 'S05', '新規（12/04 p.5 を置き換え）。左は原田フォーマットの縦の流れ、右は発表全体で使う「化学的効果 vs 力学的効果」の図。');
 }
 
-// ---- S06 Today's message
-{
-  const s = content('Introduction', "Today's Message: Aging-Controlled VC Changes Tensile Behavior");
-  const cards = [
-    [1, 'Step 1 | ST series', 'What does 700℃ aging do to γ itself?',
-      ['HV: 160 → 330 HV (peak, 300 min) → 312 HV', 'Ms: 【 】 → 【 】 ℃ (ΔMs = 【 】 K)', 'Two indicators: HV (mechanical), Ms (chemical)']],
-    [2, 'Step 2 | CG series', 'From a VC-free start, does tensile behavior change?',
-      ['CG-0: early fracture at ~650 MPa', 'Aged: YS 240 → ~690 MPa†', 'Hardening until fracture, UTS ~1220 MPa† (A600)']],
-    [3, 'Step 3 | FG series', 'With VC-containing fine grains, how does DIMT change?',
-      ['Matrix C: 0.42 → 0.31 mass% (XRD)', 'UTS 770 → 910 MPa; α′ after fracture 【 】 → 【 】', 'vs V-free 0.3C (same matrix C): same onset, no late acceleration']],
-  ];
-  cards.forEach(([st, head, q, items], i) => {
-    const x = 0.45 + i * 4.22;
-    box(s, x, 0.95, 3.85, 4.45, { fill: 'FFFFFF', line: STEP[st][0], lw: 1.5 });
-    s.addShape(SH.RECTANGLE, { x, y: 0.95, w: 3.85, h: 0.5, fill: { color: STEP[st][0] }, line: { color: STEP[st][0] } });
-    txt(s, [{ text: head, options: { bold: true, color: 'FFFFFF', fontSize: 16 } }], x + 0.1, 0.95, 3.65, 0.5, { valign: 'middle' });
-    s.addShape(SH.RECTANGLE, { x, y: 1.45, w: 3.85, h: 0.85, fill: { color: STEP[st][1] }, line: { color: STEP[st][0] } });
-    txt(s, [{ text: q, options: { italic: true, bold: true, fontSize: 14, color: STEP[st][0] } }], x + 0.1, 1.45, 3.65, 0.85, { valign: 'middle' });
-    txt(s, bullets(items, { fontSize: 14 }), x + 0.12, 2.4, 3.61, 2.95);
-    if (i < 2) arrowRight(s, x + 3.88, 2.95, 0.3, 0.42);
-  });
-  message(s, 0.45, 5.6, 12.45, 1.1, 'Aging changes the VC precipitation state, which acts through both a chemical effect (matrix C ↓, Ms ↑) and a mechanical effect (strengthening); their balance sets the tensile behavior', 16);
-  txt(s, '† provisional (2026-12-09, n = 1)    【 】 to be filled with measured values', 0.45, 6.75, 8.0, 0.3, { fontSize: 11, color: COL.grey });
-  notes(s, 'S06', '新規。結論を先に言うスライド（12/4の指摘への直接の対策）。【 】は実測値に差し替える。');
-}
-
 // ---- Experimental
 pres.addSection({ title: 'Experimental' });
-reuse({ id: 'S07', page: 6, section: 'Experimental', title: 'Experimental Procedure: Material and Matrix Design',
+reuse({ id: 'S06', page: 6, section: 'Experimental', title: 'Experimental Procedure: Material and Matrix Design',
   changes: ['変更なし'], key: 'If all V forms VC, the matrix becomes Fe-24Ni-0.32C ≈ V-free 0.3C steel (basis of the Step 3 comparison)' });
-reuse({ id: 'S08', page: 9, section: 'Experimental', title: 'Process Design: 1250℃ Solution, 1100℃ γ+VC, 700℃ Aging',
+reuse({ id: 'S07', page: 9, section: 'Experimental', title: 'Process Design: 1250℃ Solution, 1100℃ γ+VC, 700℃ Aging',
   changes: ['タイトルを上記に変更', '1250 / 1100 / 700℃ に横線とラベル（Solution / γ+VC annealing / Aging）を追加'],
   key: 'Solution-treat above the VC solvus (~1210℃), anneal in γ+VC, age at 700℃ (~99% of V → VC)' });
 {
@@ -376,12 +352,12 @@ reuse({ id: 'S08', page: 9, section: 'Experimental', title: 'Process Design: 125
   });
   box(s, 0.45, 6.25, 12.45, 0.7, { fill: COL.pale, line: COL.pale });
   txt(s, 'Tensile: RT, 8.3×10⁻⁴ s⁻¹  |  HV: 9.8 N, 10 s  |  DSC: cooling 【 】 ℃/min to 【 】 ℃, Ms = onset of the first exotherm  |  EBSD: unindexed fraction reported', 0.55, 6.25, 12.25, 0.7, { fontSize: 13, valign: 'middle' });
-  notes(s, 'S09', '新規（12/04 p.7 の工程図を3列に分けて使う）。各系列が「何を答えるための試料か」を示す。');
+  notes(s, 'S08', '新規（12/04 p.7 の工程図を3列に分けて使う）。各系列が「何を答えるための試料か」を示す。');
 }
 
 // ---- Step 1
 pres.addSection({ title: 'Step 1  ST' });
-reuse({ id: 'S10', page: 19, section: 'Step 1  ST', step: 1, title: 'Step 1 | 700℃ Aging of ST: Hardness Peaks at ~300 min',
+reuse({ id: 'S09', page: 19, section: 'Step 1  ST', step: 1, title: 'Step 1 | 700℃ Aging of ST: Hardness Peaks at ~300 min',
   changes: ['タイトルを上記に変更', '対数軸の0分（溶体化材）を1分の位置に置いたことを注記', '500/600℃ の結果は温度選定の根拠として残す'],
   key: '330 HV peak at 300 min, overaged at 600 min → 100 / 300 / 600 min chosen as under-, peak- and over-aged' });
 {
@@ -399,7 +375,7 @@ reuse({ id: 'S10', page: 19, section: 'Step 1  ST', step: 1, title: 'Step 1 | 70
     bullets(['Lab calibration (V-free, DSC): ΔMs ≈ +35 K', 'Andrews (−423 K per mass% C): ΔMs ≈ +70 K', 'Estimates; use the change, not the absolute value'], { fontSize: 13 }), { headSize: 13, headH: 0.42 });
   message(s, 0.45, 5.5, 12.45, 1.2, 'ΔMs (A600) = 【 】 K, 【within / below】 the estimate from matrix C depletion → the Ms change is 【mainly a chemical effect】', 16);
   tracker(s, 1);
-  notes(s, 'S11', '新規。DSC 結果のスライド。結果に応じたタイトル・言い方は台本 S11 の「分岐」を参照。');
+  notes(s, 'S10', '新規。DSC 結果のスライド。結果に応じたタイトル・言い方は構成案 S10 の「分岐」を参照。');
 }
 {
   const s = content('Step 1  ST', 'Step 1 | Hardness and Ms Follow Different Time Courses');
@@ -415,13 +391,13 @@ reuse({ id: 'S10', page: 19, section: 'Step 1  ST', step: 1, title: 'Step 1 | 70
     bullets(['HV: rises, peaks, then falls as particles coarsen', 'Ms: keeps rising while precipitation continues'], { fontSize: 14 }), { headSize: 14, headH: 0.42 });
   message(s, 0.45, 5.55, 12.45, 1.15, 'A300 vs A600: similar strength, different matrix C → comparing their tensile behavior isolates the chemical effect (Step 2)', 16);
   tracker(s, 1);
-  notes(s, 'S12', '新規。Step 1 を「前提情報」で終わらせず、A300 vs A600 の対照を予告する構成の核。');
+  notes(s, 'S11', '新規。Step 1 を「前提情報」で終わらせず、A300 vs A600 の対照を予告する構成の核。');
 }
 
 // ---- Step 2
 pres.addSection({ title: 'Step 2  CG' });
-reuse({ id: 'S13', page: 17, section: 'Step 2  CG', step: 2, title: 'Step 2 | CG Start: ~85 µm, VC Almost Fully Dissolved',
-  changes: ['タイトルを上記に変更', '1250℃×2 min の列だけに絞ってもよい（1.5 / 3 min は予備へ）', '粒径の算出法を明記', '短縮版では省略し、S14 で一言触れる'],
+reuse({ id: 'S12', page: 17, section: 'Step 2  CG', step: 2, title: 'Step 2 | CG Start: ~85 µm, VC Almost Fully Dissolved',
+  changes: ['タイトルを上記に変更', '1250℃×2 min の列だけに絞ってもよい（1.5 / 3 min は予備へ）', '粒径の算出法を明記', '短縮版では省略し、S13 で一言触れる'],
   key: 'CG-0: equiaxed ~85 µm with almost no VC → a clean starting state for aging' });
 {
   const s = content('Step 2  CG', 'Step 2 | Aging Turns Early Fracture into Sustained Hardening');
@@ -441,7 +417,7 @@ reuse({ id: 'S13', page: 17, section: 'Step 2  CG', step: 2, title: 'Step 2 | CG
   ], { fontSize: 12, color: '595959' }), 7.0, 3.85, 5.9, 2.0);
   message(s, 0.45, 6.05, 12.45, 0.85, 'Aging raises YS by ~450 MPa and sustains work hardening until fracture → the early fracture of CG-0 disappears', 16);
   tracker(s, 2);
-  notes(s, 'S14', '新規。CG 時効材の SS 曲線。数値の † は 2026-12-09 の暫定値。');
+  notes(s, 'S13', '新規。CG 時効材の SS 曲線。数値の † は 2026-12-09 の暫定値。');
 }
 {
   const s = content('Step 2  CG', 'Step 2 | Why Aging Rescues CG: DIMT Onset vs Instability');
@@ -475,26 +451,26 @@ reuse({ id: 'S13', page: 17, section: 'Step 2  CG', step: 2, title: 'Step 2 | CG
     ], { fontSize: 14 }),
   ], 8.25, 4.05, 4.5, 2.8);
   tracker(s, 2);
-  notes(s, 'S15', '新規。早期破断の解消を σ_onset–σ_instab の競合で説明する作業仮説と、ST→CG の当てはめの確認。');
+  notes(s, 'S14', '新規。早期破断の解消を σ_onset–σ_instab の競合で説明する作業仮説と、ST→CG の当てはめの確認。');
 }
 
 // ---- Step 3
 pres.addSection({ title: 'Step 3  FG' });
-reuse({ id: 'S16', page: 11, section: 'Step 3  FG', step: 3, title: 'Step 3 | FG: Grain Size Unchanged by Aging (~6 µm)',
+reuse({ id: 'S15', page: 11, section: 'Step 3  FG', step: 3, title: 'Step 3 | FG: Grain Size Unchanged by Aging (~6 µm)',
   changes: ['タイトルを上記に変更'], key: 'Grain size is fixed (~6 µm), so aging changes only the precipitation state and the matrix C' });
-reuse({ id: 'S17', page: 12, section: 'Step 3  FG', step: 3, title: 'Step 3 | FG: Coarse VC in Both, Fine VC Added by Aging',
-  changes: ['タイトルを上記に変更', '「<60 nm VC 数密度 ×2.2（面積率 0.68 → 1.02%）」を図中に追記', '短縮版では省略し、S16 で一言触れる'],
+reuse({ id: 'S16', page: 12, section: 'Step 3  FG', step: 3, title: 'Step 3 | FG: Coarse VC in Both, Fine VC Added by Aging',
+  changes: ['タイトルを上記に変更', '「<60 nm VC 数密度 ×2.2（面積率 0.68 → 1.02%）」を図中に追記', '短縮版では省略し、S15 で一言触れる'],
   key: 'Coarse VC (~100 nm) remains from annealing; aging adds fine VC (<60 nm number density ×2.2)' });
-reuse({ id: 'S18', page: 8, section: 'Step 3  FG', step: 3, title: 'Step 3 | In-situ XRD at SPring-8 BL13XU',
-  changes: ['Samples 欄を「Static scan: as-annealed & as-aged / In-situ tensile: as-aged」に修正', '短縮版では省略し、S20 で一言触れる'],
+reuse({ id: 'S17', page: 8, section: 'Step 3  FG', step: 3, title: 'Step 3 | In-situ XRD at SPring-8 BL13XU',
+  changes: ['Samples 欄を「Static scan: as-annealed & as-aged / In-situ tensile: as-aged」に修正', '短縮版では省略し、S19 で一言触れる'],
   key: 'Transmission XRD (30 keV) gives bulk-averaged VC peaks, γ lattice parameter and α′ during tension' });
-reuse({ id: 'S19', page: 10, section: 'Step 3  FG', step: 3, title: 'Step 3 | Precipitates Identified as VC (Static XRD)',
-  changes: ['タイトルを上記に変更', '時効材で VC 311・420 も検出したこと（独立4本で同定）を1行追記', '短縮版では省略し、S20 で一言触れる'],
+reuse({ id: 'S18', page: 10, section: 'Step 3  FG', step: 3, title: 'Step 3 | Precipitates Identified as VC (Static XRD)',
+  changes: ['タイトルを上記に変更', '時効材で VC 311・420 も検出したこと（独立4本で同定）を1行追記', '短縮版では省略し、S19 で一言触れる'],
   key: 'VC identified by 4 independent peaks; no graphite or cementite detected' });
-reuse({ id: 'S20', page: 14, section: 'Step 3  FG', step: 3, title: 'Step 3 | Aging Lowers Matrix C to ~0.31 mass%',
+reuse({ id: 'S19', page: 14, section: 'Step 3  FG', step: 3, title: 'Step 3 | Aging Lowers Matrix C to ~0.31 mass%',
   changes: ['表の Matrix C を 0.42 (0.40–0.45) → 0.31 (0.30–0.32) mass% に更新（V無し4点検量線による3段階法）', '式の枠を検量線 a = 3.5793 + 0.0322[C] に差し替え（Dyson–Holmes 式は予備へ）'],
   key: 'Δa = −0.0044 Å → matrix C 0.42 → 0.31 mass%: the aged matrix ≈ V-free Fe-24Ni-0.3C' });
-reuse({ id: 'S21', page: 13, section: 'Step 3  FG', step: 3, title: 'Step 3 | FG Tensile: Aging Raises UTS from 770 to 910 MPa',
+reuse({ id: 'S20', page: 13, section: 'Step 3  FG', step: 3, title: 'Step 3 | FG Tensile: Aging Raises UTS from 770 to 910 MPa',
   changes: ['タイトルを上記に変更', '焼鈍材と 600 min 材を太線で強調（100/300 min は細線）', '可能なら加工硬化率 θ–ε を右に追加'],
   key: 'Same grain size, but aging raises YS 340 → 380 MPa and UTS 770 → 910 MPa with hardening until fracture' });
 {
@@ -507,10 +483,10 @@ reuse({ id: 'S21', page: 13, section: 'Step 3  FG', step: 3, title: 'Step 3 | FG
     ['As-aged', '【 】', '【 】', '【 】', '【 】', '【 】'],
   ], { x: 0.45, y: 4.45, w: 8.3, colW: [1.6, 1.45, 1.35, 1.4, 1.1, 1.4], rowH: 0.45, fontSize: 13, boldFirstCol: true });
   card(s, 9.0, 4.45, 3.9, 1.4, 'Caution', '595959', COL.pale,
-    bullets(['UE differs (0.80 vs 0.68) → compare at equal local strain', 'EBSD < XRD → no cross-method comparison'], { fontSize: 12 }), { headSize: 13, headH: 0.38 });
+    bullets(['UE differs (0.80 vs 0.64) → compare at equal local strain', 'EBSD < XRD → no cross-method comparison'], { fontSize: 12 }), { headSize: 13, headH: 0.38 });
   message(s, 0.45, 6.05, 12.45, 0.85, 'Aged FG transforms 【more】 at 【a similar】 local strain → consistent with the chemical effect (matrix C ↓)', 16);
   tracker(s, 3);
-  notes(s, 'S22', '新規。破断後 EBSD。結果に応じた言い方は台本 S22 の「分岐」を参照。');
+  notes(s, 'S21', '新規。破断後 EBSD。結果に応じた言い方は構成案 S21 の「分岐」を参照。');
 }
 {
   const s = content('Step 3  FG', 'Step 3 | In-situ XRD Captures DIMT in the Aged FG Sample');
@@ -524,7 +500,7 @@ reuse({ id: 'S21', page: 13, section: 'Step 3  FG', step: 3, title: 'Step 3 | FG
   ], { fontSize: 15 }), 0.45, 4.85, 12.45, 1.45);
   txt(s, 'Onset strain (0.10 or 0.22) is being re-fitted.  As-annealed in-situ data → Backup B1.  Conventions → Backup B2.', 0.45, 6.4, 12.45, 0.35, { fontSize: 12, color: COL.grey });
   tracker(s, 3);
-  notes(s, 'S23', '新規（12/04 p.15 の図を時効材だけにして使う）。');
+  notes(s, 'S22', '新規（12/04 p.15 の図を時効材だけにして使う）。');
 }
 {
   const s = content('Step 3  FG', 'Step 3 | Same Matrix C as V-free Steel, No Late Acceleration');
@@ -561,7 +537,7 @@ reuse({ id: 'S21', page: 13, section: 'Step 3  FG', step: 3, title: 'Step 3 | FG
   ], { fontSize: 14 }), 7.35, 3.5, 5.55, 2.2);
   message(s, 0.45, 6.15, 12.45, 0.8, 'VC may suppress the late stage of DIMT (mechanical effect) — suggested, not proven (confounders → Backup B3)', 16);
   tracker(s, 3);
-  notes(s, 'S24', '新規。数値は docs/09 §4.5（本試料は規約 C、Kang は修論 Fig.3.8(a) の読み取り）。グラフはネイティブなので、そのまま編集できる。');
+  notes(s, 'S23', '新規。数値は docs/09 §4.5（本試料は規約 C、Kang は修論 Fig.3.8(a) の読み取り）。グラフはネイティブなので、そのまま編集できる。');
 }
 
 // ---- Summary
@@ -579,7 +555,7 @@ pres.addSection({ title: 'Summary' });
   card(s, 6.85, 4.35, 6.05, 1.35, 'Mechanical effect', COL.mech, COL.mechf,
     lines(['strengthening (+40 to +450 MPa); may suppress late-stage DIMT (Step 3)'], { fontSize: 15 }), { headH: 0.45 });
   message(s, 0.45, 5.95, 12.45, 1.0, 'Aging-controlled VC precipitation changes the tensile behavior through both effects; their balance, set by the aging stage, governs DIMT and the strength–ductility balance', 16);
-  notes(s, 'S25', '新規。3系列 × 2つの効果の表でまとめる。');
+  notes(s, 'S24', '新規。3系列 × 2つの効果の表でまとめる。');
 }
 {
   const s = content('Summary', 'Next Steps and Points for Discussion');
@@ -594,9 +570,8 @@ pres.addSection({ title: 'Summary' });
     { t: 'Q1', o: { bold: true, color: COL.red } }, 'Can Ms measured on ST (150–300 µm) be used for CG (~85 µm)?',
     { t: 'Q2', o: { bold: true, color: COL.red } }, 'Is A300 vs A600 an adequate test of the chemical vs mechanical effect?',
     { t: 'Q3', o: { bold: true, color: COL.red } }, "V-free coarse-grained 0.3C reference (Kang's remaining plate?)",
-    { t: 'Q4', o: { bold: true, color: COL.red } }, 'How to treat the as-annealed SPring-8 data in the thesis',
   ], { fontSize: 15 }));
-  notes(s, 'S26', '新規（12/04 p.20 を置き換え）。右は教授に意見をもらいたい点。');
+  notes(s, 'S25', '新規（12/04 p.20 を置き換え）。右は教授に意見をもらいたい点。');
 }
 
 // ---- Backup
@@ -671,15 +646,22 @@ reuse({ id: 'B4', page: 18, section: 'Backup', title: 'Backup | Tensile Behavior
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const JSZip = require('jszip'); // pptxgenjs の依存パッケージ
   const zip = await JSZip.loadAsync(await pres.write({ outputType: 'nodebuffer' }));
-  for (const name of Object.keys(zip.files).filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n))) {
-    zip.file(name, dedupePPr(await zip.file(name).async('string')));
+  // フォルダ項目を含めずに詰め直す（フォルダ項目があるとクラウド経由で開けないことがある）
+  const out = new JSZip();
+  for (const [name, f] of Object.entries(zip.files)) {
+    if (f.dir) continue;
+    if (/^ppt\/slides\/slide\d+\.xml$/.test(name)) {
+      out.file(name, dedupePPr(await f.async('string')), { createFolders: false });
+    } else {
+      out.file(name, await f.async('nodebuffer'), { createFolders: false });
+    }
   }
-  fs.writeFileSync(OUT, await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }));
+  fs.writeFileSync(OUT, await out.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }));
   if (process.env.PPTX_APPLY_THEME) {
     const { applyTheme } = require(process.env.PPTX_APPLY_THEME);
     await applyTheme(OUT, THEME);
   }
-  if (thumbDir) fs.rmSync(thumbDir, { recursive: true, force: true });
+  if (thumbTmp) fs.rmSync(thumbDir, { recursive: true, force: true });
   console.log(`wrote ${OUT}`);
   console.log(`readouts: ${Object.keys(READ).length} (${Object.keys(READ).join(' ')})`);
 })();
