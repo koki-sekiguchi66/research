@@ -87,7 +87,7 @@ The grain sizes of FG900-0, FG1000-0 and FG1100-0 were 1.1, 1.4 and about 6 µm,
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | FG900-0 | 1.1 µm | 530–550 | about 820 | 0.60 | +111 | 0.098 |
 | FG1000-0 | 1.4 µm | 420–440 | 818–840 | 0.68 | +29 | 0.12 |
-| FG1100-0 | about 6 µm | 340 | 770 | 0.80 | +94 | 0.25 [PRED] |
+| FG1100-0 | about 6 µm | 340 | 770 | 0.80 | +94 | 0.20 [PRED] |
 
 All materials yielded continuously and showed large uniform elongation. The difference from the Hall–Petch relation includes solid-solution strengthening due to the higher matrix carbon than in the V-free 0.3C alloy and precipitation strengthening by VC (decomposed in Section 4.2.3). FG1100-0 showed a plateau at a nominal stress of about 760 MPa, during which a deformation band propagated and the specimen elongated considerably (UE 0.80). On the plateau $\theta \approx \sigma$, with $\theta$ oscillating around $\sigma$. This shape, as in Kang's cold-rolled material, is considered characteristic of transformation accompanied by band propagation. However, DIMT cannot be concluded from serrations or the shape of $\theta$ alone; it is verified by the $\alpha'$ fraction in Sections 3.2.5 and 3.2.6.
 
@@ -95,7 +95,7 @@ All materials yielded continuously and showed large uniform elongation. The diff
 
 **Grain size.** The grain sizes of FG1100 aged at 700 °C for 100, 300 and 600 min were 6.0, 6.4 and 5.9 µm, unchanged from 6.2 µm of the annealed material [MEAS]. At 700 °C the existing VC pins the grain boundaries, and no grain growth occurs. The changes in mechanical properties below are therefore due to the change in the precipitation state, not in the grain size.
 
-**Precipitates.** In BSE images, the number density of fine precipitates smaller than 60 nm increased by a factor of about 2.2 (1.5–2.3) upon aging, and the area fraction increased from 0.68 ± 0.35 % to 1.02 ± 0.08 % [MEAS]. This indicates that the V dissolved after annealing nucleated new particles in the matrix between the existing particles rather than being absorbed by the existing VC, because the V diffusion distance at 700 °C for 600 min (about 55–80 nm) is shorter than half the spacing of the existing VC (225–450 nm) [CALC].
+**Precipitates.** In BSE images, the number density of fine precipitates smaller than 60 nm increased by a factor of about 2.2 (1.5–2.3) upon aging, and the area fraction increased from 0.68 ± 0.35 % to 1.02 ± 0.08 % [MEAS]. This indicates that the V dissolved after annealing nucleated new particles in the matrix between the existing particles rather than being absorbed by the existing VC, because the V diffusion distance at 700 °C for 600 min (about 55–80 nm) is shorter than half the spacing of the existing VC (225–450 nm) [CALC]. Considering only particles whose diameter can be measured in high-resolution BSE images (Section 2.4; about 30 nm or larger), the fine precipitates added by aging had a mean equivalent circle diameter of about 35 nm (20–60 nm) [PRED]. Whether smaller VC is present cannot be evaluated by BSE.
 
 > **Figure 3.3** Microstructures of FG1100-0 and FG1100-A600.
 >
@@ -173,22 +173,25 @@ With the method of Section 2.8, the matrix carbon content was 0.31 mass% (0.30�
 
 ### 3.2.6 Interrupted tensile tests of the annealed and aged specimens
 
-FG1100-0 and FG1100-A600 were deformed in the laboratory, and the $\alpha'$ fraction of specimens interrupted at given strains was measured by EBSD (Table 3.8) [PRED].
+FG1100-0 and FG1100-A600 were deformed in the laboratory, and the $\alpha'$ fraction of specimens interrupted at $\varepsilon$ = 0.30 and 0.45 and of fractured specimens was measured by EBSD (Table 3.8) [PRED]. The values are averages of at least three fields per specimen. The in-situ XRD values at the same strains (Table 3.7, convention C) are listed for comparison.
 
-**Table 3.8** EBSD $f_{\alpha'}$ after interrupted tests and after fracture (mid-thickness; unindexed fraction in parentheses) [PRED].
+**Table 3.8** EBSD $f_{\alpha'}$ after interrupted tests and after fracture (mid-thickness; average of at least three fields; unindexed fraction in parentheses) [PRED], and in-situ XRD $f_{\alpha'}$ of FG1100-A600 [MEAS].
 
-| Sample | $\varepsilon$ = 0.10 | 0.20 | 0.30 | After fracture (uniformly deformed part) |
-| :--- | :---: | :---: | :---: | :---: |
-| FG1100-0 | 0.00 (2 %) | 0.01 (3 %) | inside band 0.10 / outside 0.01 (5 %) | 0.25 ($\varepsilon$ ≈ 0.55, 9 %) |
-| FG1100-A600 | 0.02 (2 %) | 0.05 (3 %) | 0.10 (5 %) | 0.22 ($\varepsilon$ ≈ 0.47, 8 %) |
+| Sample | $\varepsilon$ = 0.30 | $\varepsilon$ = 0.45 | After fracture (uniformly deformed part) |
+| :--- | :---: | :---: | :---: |
+| FG1100-0 (EBSD) | inside band 0.10 / outside 0.01 (5 %) | 0.08 (6 %) | 0.20 ($\varepsilon$ ≈ 0.55, 9 %) |
+| FG1100-A600 (EBSD) | 0.06 (4 %) | 0.17 (6 %) | 0.22 ($\varepsilon$ ≈ 0.49, 8 %) |
+| FG1100-A600 (in-situ XRD, convention C) | 0.10 | 0.28 | 0.32 ($\varepsilon$ ≈ 0.49) |
 
-In the annealed material, almost no transformation occurred until $\varepsilon \approx 0.3$, where the plateau starts, and on the plateau $\alpha'$ was concentrated inside the deformation band. In the aged material, $\alpha'$ appeared uniformly from $\varepsilon = 0.10$ [PRED]. Aging thus advanced the onset of DIMT and made the transformation proceed continuously throughout the specimen. The values after fracture were similar, but the aged material reached the same amount at a smaller strain. EBSD values are systematically lower than the transmission XRD value (0.325) because EBSD probes the near-surface region and heavily strained regions are poorly indexed.
+In the annealed material, almost no transformation occurred until $\varepsilon \approx 0.3$, where the plateau starts, and on the plateau $\alpha'$ was concentrated inside the deformation band. In the aged material, $\alpha'$ was distributed throughout the specimen at $\varepsilon$ = 0.30, and more had transformed than in the annealed material at the same strain. After fracture, the aged material had a slightly larger fraction (0.22 vs. 0.20), reached at a smaller strain (0.49 vs. 0.55) [PRED]. The $\alpha'$ in the aged material was also finer and more dispersed inside the grains than in the annealed material [PRED]. These results are consistent with the increase in chemical driving force caused by the decrease in matrix carbon upon aging (0.42 → 0.31 mass%).
 
-> **Figure 3.7** EBSD phase maps of FG1100-0 and FG1100-A600 after interrupted tests ($\varepsilon$ = 0.10, 0.30 and after fracture) [PRED].
+EBSD values are systematically lower than transmission XRD values because EBSD probes the near-surface region and heavily strained regions are poorly indexed; for FG1100-A600 the ratio was about 0.6 at both $\varepsilon$ = 0.30 and 0.45 [CALC]. Using this ratio as a guide, the transformed fraction of the annealed material at $\varepsilon$ = 0.45 is about 0.13 [CALC], although the ratio may change with the morphology of $\alpha'$ and the strain. Comparing the positions of the coarse VC remaining from annealing and of $\alpha'$ in BSE images and EBSD maps of the same field showed no tendency for $\alpha'$ to form preferentially near coarse VC [PRED].
+
+> **Figure 3.7** EBSD phase maps of FG1100-0 and FG1100-A600 after interrupted tests ($\varepsilon$ = 0.30, 0.45 and after fracture), and overlay with a BSE image of the same field [PRED].
 >
-> | FG1100-0 | FG1100-A600 |
-> | :--- | :--- |
-> | At $\varepsilon$ = 0.30, $\alpha'$ (red) only inside the deformation band | From $\varepsilon$ = 0.10, $\alpha'$ uniformly distributed at shear-band intersections inside grains |
+> | FG1100-0 | FG1100-A600 | BSE image and EBSD of the same field (FG1100-A600, $\varepsilon$ = 0.45) |
+> | :--- | :--- | :--- |
+> | At $\varepsilon$ = 0.30, $\alpha'$ (red) only inside the deformation band; coarse $\alpha'$ after fracture | From $\varepsilon$ = 0.30, fine $\alpha'$ dispersed inside grains | Positions of coarse VC (white) and $\alpha'$ (red) overlaid |
 
 ### 3.2.7 $M_s$ by DSC
 
@@ -254,7 +257,9 @@ The hardness peak (about 300 min) occurs before precipitation is complete. The O
 
 ### 3.3.4 Precipitates and matrix carbon content
 
-**TEM.** Extraction replicas of CG-A300 showed VC with a mean diameter of 9 ± 3 nm uniformly dispersed inside the grains [PRED]. With a volume fraction of 0.94 vol% (converted from the matrix carbon content below), the number density is about $2.5\times10^{22}$ m$^{-3}$ [CALC]. Thin foils showed that VC had the cube-on-cube orientation relationship with the matrix and that particles smaller than 10 nm in diameter were surrounded by coherency strain contrast. VC of 20–40 nm precipitated on grain boundaries, with precipitate-free zones 100–200 nm wide along them. The Fe content of VC measured by STEM-EDS was at most 5 at% of the metal sites, smaller than the Thermo-Calc prediction (about 22 at%) [PRED]. In BSE images, the intragranular precipitates of A300 were hardly visible (≤ 30 nm) [PRED].
+**TEM.** Undeformed CG-A300 and CG-A600 were observed. Extraction replicas of both showed VC uniformly dispersed inside the grains, with mean diameters of 9 ± 3 nm for A300 and 14 ± 4 nm for A600 [PRED]. With volume fractions of 0.94 and 1.18 vol% (converted from the matrix carbon content below), the number densities are about $2.5\times10^{22}$ and $8.2\times10^{21}$ m$^{-3}$ [CALC]: over-aging coarsened the particles and reduced their number density to about one third. Thin foils showed that VC had the cube-on-cube orientation relationship with the matrix; in A300, particles smaller than 10 nm in diameter were surrounded by coherency strain contrast, which was hardly seen in A600. VC of 20–40 nm precipitated on grain boundaries, with precipitate-free zones 100–200 nm wide along them. The Fe content of VC measured by STEM-EDS was at most 5 at% of the metal sites, smaller than the Thermo-Calc prediction (about 22 at%) [PRED]. A100 was not observed by TEM, and its mean diameter (about 6 nm) is estimated from the values of A300 and A600 [CALC].
+
+**High-resolution BSE.** In both A300 and A600, intragranular precipitates were hardly visible (smaller than about 30 nm), and only VC on grain boundaries was seen. In CG-0, no precipitates were seen either inside grains or on grain boundaries, confirming that the VC was almost fully dissolved during annealing [PRED].
 
 **Matrix carbon content.** Table 3.11 shows the change in lattice parameter and the matrix carbon content of the CG series measured by laboratory XRD. The lattice parameter decreased monotonically with aging and almost saturated at 600 min [PRED].
 
@@ -323,19 +328,19 @@ The yield strength was highest in the peak-aged material (A300) and decreased in
 
 ### 3.3.7 Martensite fraction by EBSD after interrupted tests and fracture
 
-**Table 3.14** EBSD $f_{\alpha'}$ of the CG series after interrupted tests and fracture (mid-thickness; unindexed fraction in parentheses) [PRED].
+**Table 3.14** EBSD $f_{\alpha'}$ of the CG series after interrupted tests and fracture (mid-thickness; wide field containing at least 30 grains; unindexed fraction in parentheses), and the true stress at DIMT onset $\sigma_\text{onset}$ (true stress at which the work-hardening rate starts to rise) [PRED].
 
-| | $\varepsilon$ = 0.10 | $\varepsilon$ = 0.20 | Uniformly deformed part ($\varepsilon$ ≈ UE) | True stress at DIMT onset $\sigma_\text{onset}$ |
-| :--- | :---: | :---: | :---: | :---: |
-| CG-0 | 0.00 (2 %) | 0.00 (3 %) | 0.01 (4 %) ($\varepsilon$ ≈ 0.26) | not reached (> 850 MPa) |
-| A100 | 0.00 (2 %) | 0.02 (3 %) | 0.15 (7 %) ($\varepsilon$ ≈ 0.29) | 870 MPa |
-| A300 | 0.01 (2 %) | 0.08 (4 %) | 0.15 (7 %) ($\varepsilon$ ≈ 0.26) | 720 MPa |
-| A600 | 0.03 (3 %) | 0.12 (5 %) | 0.28 (9 %) ($\varepsilon$ ≈ 0.29) | 545 MPa |
+| | $\varepsilon$ = 0.20 | Uniformly deformed part ($\varepsilon$ ≈ UE) | $\sigma_\text{onset}$ |
+| :--- | :---: | :---: | :---: |
+| CG-0 | — | 0.01 (4 %) ($\varepsilon$ ≈ 0.26) | not reached (> 850 MPa) |
+| A100 | — | 0.15 (7 %) ($\varepsilon$ ≈ 0.29) | 870 MPa |
+| A300 | 0.08 (4 %) | 0.15 (7 %) ($\varepsilon$ ≈ 0.26) | 720 MPa |
+| A600 | 0.12 (5 %) | 0.28 (9 %) ($\varepsilon$ ≈ 0.29) | 545 MPa |
 
-The onset stress of DIMT decreased as aging proceeded. A300 had an $M_s$ between those of A100 and A600, and also an intermediate onset stress. On the other hand, the transformation rate $\Delta f_{\alpha'}/\Delta\varepsilon$ from $\varepsilon$ = 0.20 to the end of uniform deformation was 1.5 for A100, 1.1 for A300 and 1.7 for A600, the smallest for A300 [PRED]. Thus the peak-aged material transformed as expected from its $M_s$ at the onset but transformed less in the latter half of deformation. KAM maps of specimens at $\varepsilon$ = 0.20 showed that the density of shear-band intersections inside the grains was about 30 % lower in A300 than in A600 [PRED].
+The onset stress of DIMT decreased as aging proceeded. A300 had an $M_s$ between those of A100 and A600, and also an intermediate onset stress. On the other hand, when A300 and A600, which have almost the same strength, were interrupted at $\varepsilon$ = 0.20, the transformation rate $\Delta f_{\alpha'}/\Delta\varepsilon$ from there to the end of uniform deformation was 1.1 for A300 and 1.7 for A600, smaller for the peak-aged material [PRED]. Thus the peak-aged material transformed as expected from its $M_s$ at the onset but transformed less in the latter half of deformation. KAM maps of specimens at $\varepsilon$ = 0.20 showed that the density of shear-band intersections inside the grains was about 30 % lower in A300 than in A600, and high-magnification measurements showed finer $\alpha'$ dispersed inside the grains in A300 [PRED]. CG-0 and A100 were measured only after fracture and are not included in this comparison. An EBSD field of the coarse-grained material contains only 30–50 grains, so the values include scatter due to the orientation dependence of the transformation.
 
-> **Figure 3.13** EBSD phase and KAM maps of the CG series after interrupted tests ($\varepsilon$ = 0.20) [PRED].
+> **Figure 3.13** EBSD phase and KAM maps of the CG series (A300 and A600 interrupted at $\varepsilon$ = 0.20; CG-0 in the uniformly deformed part after fracture) [PRED].
 >
-> | CG-0 | A100 | A300 | A600 |
-> | :--- | :--- | :--- | :--- |
-> | No $\alpha'$ | Small amount of $\alpha'$ at shear-band intersections | Fine $\alpha'$ inside grains; few shear bands, uniform KAM | Much $\alpha'$ at shear-band intersections |
+> | CG-0 (after fracture) | A300 ($\varepsilon$ = 0.20) | A600 ($\varepsilon$ = 0.20) |
+> | :--- | :--- | :--- |
+> | Almost no $\alpha'$ | Fine $\alpha'$ inside grains; few shear bands, uniform KAM | Much $\alpha'$ at shear-band intersections |
