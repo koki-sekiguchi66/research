@@ -88,7 +88,7 @@ Table 4.3 summarizes the matrix carbon content, $M_s$, yield strength, DIMT onse
 
 | Sample | Grain size | $C_\text{m}$ (mass%) | $M_s$ (°C) | YS (MPa) | $\sigma_\text{onset}$ (MPa) | $\sigma_\text{instab}$ (MPa) | UE |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| ST | 150–300 µm | 0.49 [CALC] | −45 [MEAS] | 231–263 [MEAS] | about 900 (onset of serrations) [MEAS] | > 900 [MEAS] | 0.61–0.63 [MEAS] |
+| ST | 150–300 µm | 0.49 [CALC] | about −55 [CALC] | 231–263 [MEAS] | about 900 (onset of serrations) [MEAS] | > 900 [MEAS] | 0.61–0.63 [MEAS] |
 | CG-0 | 85 µm | 0.49 [CALC] | −65 [PRED] | 235 [MEAS] | not reached (about 990 from Eq. 4.2) [PRED] | about 850 (maximum load) [MEAS] | 0.30 [MEAS] |
 | CG-A100 | 85 µm | 0.43 [PRED] | −59 [PRED] | 390 [PRED] | 870 [PRED] | about 1000 [CALC] | 0.33 [PRED] |
 | CG-A300 | 85 µm | 0.36 [PRED] | −51 [PRED] | 500 [PRED] | 720 [PRED] | about 1110 [CALC] | 0.30 [PRED] |
@@ -97,7 +97,7 @@ Table 4.3 summarizes the matrix carbon content, $M_s$, yield strength, DIMT onse
 | FG1100-A600 | about 6 µm | 0.31 [MEAS + CALC] | −45 [PRED] | 380 [MEAS] | 600 (first detection by in-situ XRD, $\varepsilon$ ≈ 0.10) [PRED] | > 1000 [MEAS] | 0.64 [MEAS] |
 | Kang 0 %CR (V-free) [12] | about 8 µm | 0.30 | about −35 [CALC] | about 200 [LIT] | about 600 [read from LIT] | — | — |
 
-- $\sigma_\text{instab}$ of the aged materials is estimated by adding the increase in yield strength to the value of CG-0. $M_s$ of ST is the DSC measurement; it is 20 K higher than the prediction of Eq. (3.1) (−65 °C), which agrees in sign with the increase expected from its grain size being larger than those of the two calibration points (about 40 µm and 13 µm). $M_s$ of Kang's alloy is estimated from −25 °C of the 0.3C alloy [4] allowing for a decrease due to its grain size of about 8 µm.
+- $\sigma_\text{instab}$ of the aged materials is estimated by adding the increase in yield strength to the value of CG-0. $M_s$ of ST is estimated by allowing for an increase of about 10 K due to its larger grain size. $M_s$ of Kang's alloy is estimated from −25 °C of the 0.3C alloy [4] allowing for a decrease due to its grain size of about 8 µm.
 
 When the DIMT onset stress is plotted against $M_s$ (Figure 4.2), the points of the fine- and coarse-grained materials lie close (±30 MPa) to a single line irrespective of grain size [PRED]:
 
