@@ -57,7 +57,7 @@
 | S07 | 流用（タイトル変更） | Process Design: 1250℃ Solution, 1100℃ γ+VC, 700℃ Aging | **p.9** | 2.3 | ○ |
 | S08 | **新規**（p.7の工程図を使う） | Three Sample Series, Each Answering One Question | p.7の図 | 2.0 | ○ |
 | S09 | 流用（タイトル変更） | Step 1 \| 700℃ Aging of ST: Hardness Peaks at ~300 min | **p.19** | 1.4 | ○ |
-| S10 | **新規** | Step 1 \| 700℃ Aging Raises Ms to the Level of V-free Fe-24Ni-0.3C | — | 2.3 | ○ |
+| S10 | **新規** | Step 1 \| 700℃ Aging Lowers Matrix C and Raises Ms | — | 2.3 | ○ |
 | S11 | **新規** | Step 1 \| Hardness and Ms Follow Different Time Courses | — | 1.2 | ○ |
 | S12 | 流用（2 min列のみでも可） | Step 2 \| CG Start: ~85 µm, VC Almost Fully Dissolved | **p.17** | 0.7 | 省略（S13で一言） |
 | S13 | **新規** | Step 2 \| Aging Turns Early Fracture into Sustained Hardening | — | 1.8 | ○ |
@@ -156,13 +156,15 @@
 
 ---
 
-## S10 Step 1 | 700℃ Aging Raises Ms to the Level of V-free Fe-24Ni-0.3C（新規）
+## S10 Step 1 | 700℃ Aging Lowers Matrix C and Raises Ms（新規）
+
+- **方針（2026-12-16 ユーザー決定）**：n=1 なので定量的な議論はしない。伝えるのは2点だけ：①時効で母相Cが下がり Ms が上がった、②600分材はVがほぼ全て析出し母相は約0.32Cと推察され、MaoのV無し0.3C材に近い組成・近い Ms。ΔMs の予測値との比較、析出強化の効果、Apple & Krauss は本編では言わず、質問されたら下の補足・想定質問で答える。
 
 ### スライドの中身（2026-12-16 のDSC実測で決定）
 - 左：DSC冷却曲線（ST・A100・A600、300 minは測定後に追加）、最初の発熱の立ち上がりに矢印。
-- 中央：Ms–時効時間（−62 / −45 / ［A300］ / −22℃）と、母相Cの低下だけを見込んだ予測（校正式）の帯。
+- 表：Ms（−62 / −45 / ［A300］ / −22℃、各 n=1）と HV1。
 - 右：表「ST-A600 vs Mao（V無し Fe-24Ni-0.3C）」：母相C 約0.32（予測）/ 0.30、VC 約1.2 vol% / なし、HV 312 / —、粒径 400 µm以上 / 約40 µm、Ms −22 / −25℃。
-- 下に1行：Apple & Krauss (1971)：約10 nm のVCを含むγが −196℃ でマルテンサイトになり、VCは板の中に取り込まれる（TEM）。
+- 右下：600分材の母相がV全析出で約0.32Cと推察される理由（硬さが300分ピーク後に低下＝粗大化段階、熱力学計算で700℃平衡ではVほぼ全量がVC）。Apple & Krauss は本編では出さない（想定質問 4b で使う）。
 - 言い方は「示唆」にとどめ、n=1・母相C未測定・粒径差を同じスライドで明記する。
 - **注意（2026-12-16 追記）**：粒径の寄与の見積りは 40→400 µm で +10〜25 K と幅があり（[docs/04](../docs/04_aging_kinetics_and_decarburization.md) §2.4）、Mao材との絶対値の比較は ±25 K 程度あいまい。主張の根拠は系列内の ΔMs（+40 K ≥ 母相Cだけの予測 +28〜35 K）に置き、Mao材は参考として添える。タイトルを *700℃ Aging Raises Ms by ~40 K, as Expected from Matrix C Depletion* に替える案もある（ユーザー判断待ち）。
 
