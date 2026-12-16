@@ -367,29 +367,29 @@ reuse({ id: 'S09', page: 19, section: 'Step 1  ST', step: 1, title: 'Step 1 | 70
     ['Sample', 'Aging', 'HV1', 'Ms (℃)', 'ΔMs (K)'],
     ['ST', '0 min', '160 ± 4', '−62', '0'],
     ['A100', '100 min', '278 ± 22', '−45', '+17'],
-    ['A300', '300 min', '330 ± 5', '【 】', '【 】'],
+    ['A300', '300 min', '330 ± 5', '−26', '+36'],
     ['A600', '600 min', '312 ± 10', '−22', '+40'],
   ], { x: 6.9, y: 0.95, w: 6.0, colW: [1.1, 1.1, 1.3, 1.3, 1.2], rowH: 0.42, fontSize: 14, headFill: COL.s1f });
   txt(s, 'Ms: n = 1 (n ≥ 3 planned), cooling 【 】 ℃/min, bulk;  HV1: mean ± SD (n = 10)', 6.9, 3.13, 6.0, 0.35, { fontSize: 11, color: COL.grey });
   card(s, 6.9, 3.6, 6.0, 1.75, 'A600: all V → VC (inferred) → matrix ≈ Fe-24Ni-0.32C', COL.chem, COL.chemf,
-    bullets(['Why: HV past peak at 600 min (coarsening); Thermo-Calc: ~all V as VC at 700 ℃', 'V-free Fe-24Ni-0.3C (Mao, ~40 µm): Ms −25 ℃  vs  A600: −22 ℃', 'Matrix C not yet measured (lab XRD planned)'], { fontSize: 12 }), { headSize: 13, headH: 0.42 });
+    bullets(['Why: Ms ~flat 300→600 min; HV past peak (coarsening); Thermo-Calc: ~all V as VC', 'V-free Fe-24Ni-0.3C (Mao, ~40 µm): Ms −25 ℃  vs  A600: −22 ℃', 'Matrix C not yet measured (lab XRD planned)'], { fontSize: 12 }), { headSize: 13, headH: 0.42 });
   message(s, 0.45, 5.5, 12.45, 1.2, 'VC precipitation lowers matrix C → Ms rises with aging; A600 matrix ≈ Fe-24Ni-0.32C, close to V-free 0.3C (Mao) in composition and Ms (n = 1)', 16);
   tracker(s, 1);
   notes(s, 'S10', '新規。DSC 結果のスライド（2026-12-16 実測、各 n=1。A300 は測定後に記入）。');
 }
 {
-  const s = content('Step 1  ST', 'Step 1 | Hardness and Ms Follow Different Time Courses');
+  const s = content('Step 1  ST', 'Step 1 | Ms Saturates by 300 min, While Hardness Peaks and Then Falls');
   figPH(s, 0.45, 0.95, 6.0, 4.4, 'HV and Ms vs aging time (ST, 700℃)', 'Origin 2軸：左軸 HV1（黒■）、右軸 Ms（赤●）、横軸 時効時間（対数、0分は1分の位置）');
   table(s, [
     ['', 'Under-aged\n100 min', 'Peak\n300 min', 'Over-aged\n600 min'],
     [{ t: 'HV (mechanical)', o: { color: COL.mech } }, '278 ↑', '330 (max)', '312 ↓'],
-    [{ t: 'Ms (chemical)', o: { color: COL.chem } }, '−45 ℃', '【 】', '−22 ℃'],
-    ['Matrix C (expected)', 'partly depleted', 'further depleted', 'near equilibrium (~0.32)'],
+    [{ t: 'Ms (chemical)', o: { color: COL.chem } }, '−45 ℃', '−26 ℃', '−22 ℃'],
+    ['Matrix C (inferred)', 'partly depleted', 'nearly depleted', '≈ same (~0.32)'],
     ['Used for CG tensile', 'A100', 'A300', 'A600'],
   ], { x: 6.7, y: 0.95, w: 6.2, colW: [1.7, 1.5, 1.5, 1.5], rowH: [0.62, 0.5, 0.5, 0.62, 0.5], fontSize: 13, boldFirstCol: true, headFill: COL.s1f });
   card(s, 6.7, 3.95, 6.2, 1.4, 'Two indicators see different things', COL.s1, COL.s1f,
-    bullets(['HV: rises, peaks, then falls as particles coarsen', 'Ms: keeps rising while precipitation continues'], { fontSize: 14 }), { headSize: 14, headH: 0.42 });
-  message(s, 0.45, 5.55, 12.45, 1.15, 'A300 vs A600: similar strength, different matrix C → comparing their tensile behavior isolates the chemical effect (Step 2)', 16);
+    bullets(['Ms: rises until precipitation ends (~300 min), then flat', 'HV: peaks at 300 min, then falls as particles coarsen'], { fontSize: 14 }), { headSize: 14, headH: 0.42 });
+  message(s, 0.45, 5.55, 12.45, 1.15, 'A300 vs A600: matrix C ≈ same, particle size differs → comparing their tensile behavior isolates the precipitate (mechanical) effect (Step 2)', 16);
   tracker(s, 1);
   notes(s, 'S11', '新規。Step 1 を「前提情報」で終わらせず、A300 vs A600 の対照を予告する構成の核。');
 }
