@@ -361,21 +361,21 @@ reuse({ id: 'S09', page: 19, section: 'Step 1  ST', step: 1, title: 'Step 1 | 70
   changes: ['タイトルを上記に変更', '対数軸の0分（溶体化材）を1分の位置に置いたことを注記', '500/600℃ の結果は温度選定の根拠として残す'],
   key: '330 HV peak at 300 min, overaged at 600 min → 100 / 300 / 600 min chosen as under-, peak- and over-aged' });
 {
-  const s = content('Step 1  ST', 'Step 1 | 700℃ Aging Raises Ms of Solution-treated γ');
+  const s = content('Step 1  ST', 'Step 1 | 700℃ Aging Raises Ms to the Level of V-free Fe-24Ni-0.3C');
   figPH(s, 0.45, 0.95, 6.2, 4.35, 'DSC cooling curves (ST, A100, A300, A600)', '横軸 温度・縦軸 熱流（発熱を上）。各曲線に Ms の矢印（最初の発熱の立ち上がり）。代表1本ずつを縦にずらして重ねる');
   table(s, [
     ['Sample', 'Aging', 'HV1', 'Ms (℃)', 'ΔMs (K)'],
-    ['ST', '0 min', '160 ± 4', '【 】', '0'],
-    ['A100', '100 min', '278 ± 22', '【 】', '【 】'],
+    ['ST', '0 min', '160 ± 4', '−62', '0'],
+    ['A100', '100 min', '278 ± 22', '−45', '+17'],
     ['A300', '300 min', '330 ± 5', '【 】', '【 】'],
-    ['A600', '600 min', '312 ± 10', '【 】', '【 】'],
+    ['A600', '600 min', '312 ± 10', '−22', '+40'],
   ], { x: 6.9, y: 0.95, w: 6.0, colW: [1.1, 1.1, 1.3, 1.3, 1.2], rowH: 0.42, fontSize: 14, headFill: COL.s1f });
-  txt(s, 'Ms: mean ± SD (n = 【 】), cooling 【 】 ℃/min;  HV1: mean ± SD (n = 10)', 6.9, 3.13, 6.0, 0.35, { fontSize: 11, color: COL.grey });
-  card(s, 6.9, 3.6, 6.0, 1.7, 'If only matrix C changes (all V → VC: 0.49 → 0.32 mass%)', COL.chem, COL.chemf,
-    bullets(['Lab calibration (V-free, DSC): ΔMs ≈ +35 K', 'Andrews (−423 K per mass% C): ΔMs ≈ +70 K', 'Estimates; use the change, not the absolute value'], { fontSize: 13 }), { headSize: 13, headH: 0.42 });
-  message(s, 0.45, 5.5, 12.45, 1.2, 'ΔMs (A600) = 【 】 K, 【within / below】 the estimate from matrix C depletion → the Ms change is 【mainly a chemical effect】', 16);
+  txt(s, 'Ms: n = 1 (n ≥ 3 planned), cooling 【 】 ℃/min, bulk;  HV1: mean ± SD (n = 10)', 6.9, 3.13, 6.0, 0.35, { fontSize: 11, color: COL.grey });
+  card(s, 6.9, 3.6, 6.0, 1.75, 'A600 vs V-free Fe-24Ni-0.3C (Mao, ~40 µm)', COL.chem, COL.chemf,
+    bullets(['Cm ≈ 0.32 (expected) vs 0.30;  VC 1.2 vol% vs none', 'Ms: −22 ℃ vs −25 ℃  (matrix-C estimate: ΔMs ≈ +35 K)', 'Apple & Krauss 1971: martensite forms in γ with ~10 nm VC; VC kept inside plates'], { fontSize: 12 }), { headSize: 13, headH: 0.42 });
+  message(s, 0.45, 5.5, 12.45, 1.2, 'ΔMs (A600) = +40 K ≈ estimate from matrix C depletion; Ms ≈ V-free 0.3C → VC strengthening does not markedly lower Ms (Cm and n ≥ 3 to be confirmed)', 16);
   tracker(s, 1);
-  notes(s, 'S10', '新規。DSC 結果のスライド。結果に応じたタイトル・言い方は構成案 S10 の「分岐」を参照。');
+  notes(s, 'S10', '新規。DSC 結果のスライド（2026-12-16 実測、各 n=1。A300 は測定後に記入）。');
 }
 {
   const s = content('Step 1  ST', 'Step 1 | Hardness and Ms Follow Different Time Courses');
@@ -383,7 +383,7 @@ reuse({ id: 'S09', page: 19, section: 'Step 1  ST', step: 1, title: 'Step 1 | 70
   table(s, [
     ['', 'Under-aged\n100 min', 'Peak\n300 min', 'Over-aged\n600 min'],
     [{ t: 'HV (mechanical)', o: { color: COL.mech } }, '278 ↑', '330 (max)', '312 ↓'],
-    [{ t: 'Ms (chemical)', o: { color: COL.chem } }, '【 】', '【 】', '【 】'],
+    [{ t: 'Ms (chemical)', o: { color: COL.chem } }, '−45 ℃', '【 】', '−22 ℃'],
     ['Matrix C (expected)', 'partly depleted', 'further depleted', 'near equilibrium (~0.32)'],
     ['Used for CG tensile', 'A100', 'A300', 'A600'],
   ], { x: 6.7, y: 0.95, w: 6.2, colW: [1.7, 1.5, 1.5, 1.5], rowH: [0.62, 0.5, 0.5, 0.62, 0.5], fontSize: 13, boldFirstCol: true, headFill: COL.s1f });
