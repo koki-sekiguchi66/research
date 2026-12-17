@@ -383,8 +383,9 @@ reuse({ id: 'S09', page: 19, section: 'Solution-treated (ST)', step: 1, title: '
   ], { x: 6.9, y: 0.95, w: 6.0, colW: [1.1, 1.1, 1.3, 1.3, 1.2], rowH: 0.42, fontSize: 14, headFill: COL.s1f });
   txt(s, 'Ms: n = 1 (n ≥ 3 planned), cooling 【 】 ℃/min, bulk;  HV1: mean ± SD (n = 10)', 6.9, 3.13, 6.0, 0.35, { fontSize: 11, color: COL.grey });
   card(s, 6.9, 3.6, 6.0, 1.75, 'A600: all V → VC (inferred) → matrix ≈ Fe-24Ni-0.32C', COL.chem, COL.chemf,
-    bullets(['Why: Ms ~flat 300→600 min; HV past peak (coarsening); Thermo-Calc: ~all V as VC', 'V-free Fe-24Ni-0.3C (Mao, ~40 µm): Ms −25 ℃  vs  A600: −22 ℃', 'Matrix C not yet measured (lab XRD planned)'], { fontSize: 12 }), { headSize: 13, headH: 0.42 });
-  message(s, 0.45, 5.5, 12.45, 1.2, 'VC precipitation lowers matrix C → Ms rises with aging; A600 matrix ≈ Fe-24Ni-0.32C, close to V-free 0.3C (Mao) in composition and Ms (n = 1)', 16);
+    bullets(['Why: Ms ~flat 300→600 min; HV past peak (coarsening); Thermo-Calc: ~all V as VC', 'V-free Fe-24Ni-0.3C (Mao [1], ~40 µm, DSC 1 ℃/min): Ms ≈ −25 ℃  vs  A600: −22 ℃', 'Matrix C not yet measured (lab XRD planned)'], { fontSize: 12 }), { headSize: 13, headH: 0.42 });
+  message(s, 0.45, 5.5, 12.45, 1.05, 'VC precipitation lowers matrix C → Ms rises with aging; A600 matrix ≈ Fe-24Ni-0.32C, close to V-free 0.3C (Mao) in composition and Ms (n = 1)', 16);
+  txt(s, '[1] W. Mao et al., J. Mater. Res. Technol. 17 (2022) 2690–2700, Fig. 8.', 0.45, 6.6, 12.45, 0.3, { fontSize: 11, color: COL.grey, align: 'right' });
   tracker(s, 1);
   notes(s, 'S10', '新規。DSC 結果のスライド（2026-12-16 実測、各 n=1）。');
 }
