@@ -416,20 +416,21 @@ reuse({ id: 'S12', page: 17, section: 'Coarse-grained (CG)', step: 2, title: 'CG
   figPH(s, 0.45, 0.95, 6.3, 4.95, 'Nominal SS curves: CG-0 and 700℃-aged CG', 'CG-0（黒）, A100, A300, A600。色は右の表と共通。「strain: crosshead-based (provisional)」と図中に明記');
   table(s, [
     ['', 'CG-0', 'A100', 'A300', 'A600'],
-    ['YS (MPa)', '240', '【 】', '~690†', '~680†'],
-    ['UTS (MPa)', '670', '【 】', '【 】', '~1220†'],
-    ['Uniform elong.', '0.30', '【 】', '【 】', '【 】'],
-    ['Serration onset', 'none', '【 】', '【 】', '【 】'],
-    ['Fracture', 'early (~0.3)', '【 】', '【 】', '【 】'],
+    ['YS (MPa)', '~240', '~550', '~690†', '~680†'],
+    ['UTS (MPa)', '~680', '~900', '~1160', '~1220'],
+    ['e at UTS (ref.)', '【 】', '0.61', '0.57', '0.49'],
+    ['Serration onset (e)', 'none', '~0.2', '~0.05', '~0.05'],
+    ['Hardening to fracture', 'no', 'yes', 'yes', 'yes'],
   ], { x: 7.0, y: 0.95, w: 5.9, colW: [1.7, 1.05, 1.05, 1.05, 1.05], rowH: 0.45, fontSize: 13, boldFirstCol: true, headFill: COL.s2f });
   txt(s, bullets([
-    '† 2026-12-09, n = 1, crosshead-based (A300: jig slip, YS only)',
-    'Gauge length: aged 10 mm, CG-0 【 】 mm → elongation provisional',
+    'n = 1 per condition (retests), crosshead-based; † YS from raw data (0.2% offset)',
+    'Gauge length: aged 10 mm, CG-0 【 】 mm → strains for reference only',
+    'A300 vs A600: same YS, but A600 hardens more (UTS +60 MPa)',
     'Serrations alone ≠ DIMT → confirm by EBSD',
   ], { fontSize: 12, color: '595959' }), 7.0, 3.85, 5.9, 2.0);
   message(s, 0.45, 6.05, 12.45, 0.85, 'Aging raises YS by ~450 MPa and sustains work hardening until fracture → the early fracture of CG-0 disappears', 16);
   tracker(s, 2);
-  notes(s, 'S13', '新規。CG 時効材の SS 曲線。数値の † は 2026-12-09 の暫定値。');
+  notes(s, 'S13', '新規。CG 時効材の SS 曲線（2026-12 再試験、各 n=1）。A100 の YS・UTS とひずみ・セレーション開始は画像読み取り。');
 }
 {
   const s = content('Coarse-grained (CG)', 'Why Aging Removes Early Fracture: DIMT Onset vs Necking');
