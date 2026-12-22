@@ -12,7 +12,7 @@
 //   図は「Figure n.m:」を図の下、表は「Table n.m:」を表の上に置く。本文中の図番号は太字の「Fig. n.m」。
 //
 // 対応するMarkdown: 見出し(#〜###)、段落、**太字**、*斜体*、`コード`、$数式$/$$数式$$（\tag で式番号）、
-// 表、引用ブロックの図（**図n.m** / **Figure n.m** で始まるもの）、箇条書き、番号付きリスト、参考文献（[n]. で始まる段落）。
+// 表、引用ブロックの図（**図n.m** / **Figure n.m** で始まるもの。<!-- image: 名前 幅mm --> があれば画像を貼る）、箇条書き、番号付きリスト、参考文献（[n]. で始まる段落）。
 "use strict";
 const fs = require("fs");
 const os = require("os");
@@ -21,7 +21,9 @@ const { execFileSync } = require("child_process");
 const {
   Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType,
   HeadingLevel, BorderStyle, ShadingType, PageNumber, Footer, Header, TableOfContents, LevelFormat,
-  TabStopType, VerticalAlign, LineRuleType, HeightRule,
+  TabStopType, VerticalAlign, LineRuleType, HeightRule, ImageRun,
+  Math: OMath, MathFraction, MathSubScript, MathSuperScript, MathSubSuperScript, MathRadical, MathSum,
+  XmlComponent, XmlAttributeComponent, Tab,
 } = require("docx");
 
 // ---------------------------------------------------------------- 引数
@@ -90,6 +92,7 @@ const SYM = {
 };
 const UPRIGHT_FUNCS = new Set(["exp", "tan", "log", "ln", "sin", "cos"]);
 const GREEK_UPPER = new Set(["Δ", "Σ", "Γ"]);
+const RELATIONS = new Set(["×", "≈", "≤", "≥", "±", "→", "≠", "∝"]);
 const isAlpha = (ch) => ch !== undefined && /[a-zA-Z]/.test(ch);
 
 function parseMath(src) {
@@ -111,8 +114,9 @@ function parseMath(src) {
     if (src[i] === "\\") {
       let j = i + 1;
       if (isAlpha(src[j])) { while (isAlpha(src[j])) j++; } else j++;
-      const g = src.slice(i, j);
+      let g = src.slice(i, j);
       i = j;
+      if (g === "\\text" || g === "\\mathrm") g += `{${readGroup()}}`;      // _\text{m} の {m} まで含める
       return g;
     }
     const g = src[i];
@@ -131,6 +135,7 @@ function parseMath(src) {
       else { name = src[j]; j++; }
       i = j;
       if (name === "text" || name === "mathrm" || name === "operatorname") { push(readGroup()); continue; }
+      if (/^[a-zA-Z]+$/.test(name)) while (src[i] === " ") i++;                 // LaTeXと同じく、命令の後の空白は無視する
       if (name === "frac") {
         const a = readGroup(), b = readGroup();
         push("("); out.push(...parseMath(a)); push(")/("); out.push(...parseMath(b)); push(")");
@@ -150,6 +155,11 @@ function parseMath(src) {
       if (UPRIGHT_FUNCS.has(name)) { push(name); continue; }
       if (SYM[name] !== undefined) {
         const s = SYM[name];
+        if (RELATIONS.has(s)) {                                                 // 関係・演算記号の前後は空ける
+          const last = out[out.length - 1];
+          push(`${last && !/\s$/.test(last.t) ? " " : ""}${s}${src[i] === undefined ? "" : " "}`);
+          continue;
+        }
         push(s, { italic: /[α-ωε]/.test(s) && !GREEK_UPPER.has(s) });
         continue;
       }
@@ -336,18 +346,34 @@ function dataTable(lines) {
   for (const r of [header, ...body]) while (r.length < n) r.push("");
   const size = n >= 8 ? 8 : n >= 6 ? 9 : TABLE_PT;        // 列の多い表は文字を小さくする
   const widths = colWidths([header, ...body], CONTENT_W, size);
-  const mkRow = (r, isHead) => new TableRow({
+  const mkRow = (r, isHead, keepNext) => new TableRow({                 // 15行までの表は頁をまたがせない
     tableHeader: isHead, cantSplit: true,
     children: r.map((c, k) => new TableCell({
       width: { size: widths[k], type: WidthType.DXA }, borders: ALL_BORDERS, verticalAlign: VerticalAlign.CENTER,
       shading: DRAFT && isHead ? { type: ShadingType.CLEAR, color: "auto", fill: "E7E6E6" } : undefined,
       margins: { top: 30, bottom: 30, left: 70, right: 70 },
-      children: cellParas(c, { bold: isHead, size, align: isHead ? AlignmentType.CENTER : aligns[k] }),
+      children: cellParas(c, { bold: isHead, size, align: isHead ? AlignmentType.CENTER : aligns[k], keepNext }),
     })),
   });
   return new Table({
     width: { size: CONTENT_W, type: WidthType.DXA }, columnWidths: widths,
-    rows: [mkRow(header, true), ...body.map((r) => mkRow(r, false))],
+    rows: [mkRow(header, true, true), ...body.map((r, k) => mkRow(r, false, body.length <= 15 && k < body.length - 1))],
+  });
+}
+
+// 図の画像。図ブロックの <!-- image: 名前 幅mm --> を thesis/build/figures/（または環境変数 FIG_DIR）の PNG に置き換える。
+// 本人の写真・グラフも、同じフォルダに PNG を置いて <!-- image: --> を書けば貼り込まれる。
+const FIG_DIR = process.env.FIG_DIR || path.join(__dirname, "..", "build", "figures");
+function figureImage(name, widthMm) {
+  const file = path.join(FIG_DIR, `${name}.png`);
+  if (!fs.existsSync(file)) { console.error(`図がないため枠で代用: ${file}（python thesis/scripts/make_figures.py で生成）`); return null; }
+  const data = fs.readFileSync(file);
+  const w = data.readUInt32BE(16), h = data.readUInt32BE(20);          // PNGヘッダーの縦横（px）
+  const px = Math.round(Math.min(widthMm, CONTENT_W / 56.7) * 96 / 25.4);
+  return new Paragraph({
+    alignment: AlignmentType.CENTER, keepNext: true, spacing: { before: 160, after: 0 },
+    children: [new ImageRun({ type: "png", data, transformation: { width: px, height: Math.round((px * h) / w) },
+                              altText: { title: name, description: name, name } })],
   });
 }
 
@@ -379,24 +405,100 @@ function figureBox(lines) {
   });
 }
 
+// 別行立ての数式はWordの数式オブジェクトにする。\text{} と関数名は立体、それ以外の文字は斜体（Wordの既定）。
+class MAttr extends XmlAttributeComponent { constructor(o) { super(o); this.xmlKeys = { val: "m:val" }; } }
+class FontAttr extends XmlAttributeComponent {
+  constructor(o) { super(o); this.xmlKeys = { ascii: "w:ascii", hAnsi: "w:hAnsi" }; }
+}
+const xml = (tag, ...children) => new (class extends XmlComponent {
+  constructor() { super(tag); children.forEach((c) => this.root.push(c)); }
+})();
+const mathFont = () => xml("w:rPr", xml("w:rFonts", new FontAttr({ ascii: "Cambria Math", hAnsi: "Cambria Math" })));
+const mathRun = (t) => xml("m:r", mathFont(), xml("m:t", t));                                         // 斜体
+const uprightRun = (t) => xml("m:r", xml("m:rPr", xml("m:sty", new MAttr({ val: "p" }))), mathFont(), xml("m:t", t));
+
+function ommlFrom(src) {
+  let i = 0;
+  const group = () => {                                         // {…} または1要素
+    while (src[i] === " ") i++;
+    if (src[i] !== "{") return atom();
+    let depth = 0, j = i;
+    for (; j < src.length; j++) { if (src[j] === "{") depth++; else if (src[j] === "}" && --depth === 0) break; }
+    const g = src.slice(i + 1, j);
+    i = j + 1;
+    return ommlFrom(g);
+  };
+  const rawGroup = () => { const j = src.indexOf("}", i); const g = src.slice(src.indexOf("{", i) + 1, j); i = j + 1; return g.replace(/\\([%_#])/g, "$1"); };
+  function atom() {
+    const c = src[i];
+    if (c === "\\") {
+      const m = src.slice(i).match(/^\\([a-zA-Z]+|.)/);
+      i += m[0].length;
+      const n = m[1];
+      if (n === "text" || n === "mathrm") return [uprightRun(rawGroup())];
+      if (n === "frac") { const a = group(), b = group(); return [new MathFraction({ numerator: a, denominator: b })]; }
+      if (n === "sqrt") return [new MathRadical({ children: group() })];
+      if (n === "sum") {
+        let sub;
+        if (src[i] === "_") { i++; sub = group(); }
+        return [{ sum: true, sub }];
+      }
+      if (n === "tag") { rawGroup(); return []; }
+      if (n === "left" || n === "right") return [];
+      if ([",", ";", ":", " ", "quad"].includes(n)) return [uprightRun(" ")];
+      if (UPRIGHT_FUNCS.has(n)) return [uprightRun(n)];
+      if (SYM[n] !== undefined) return [GREEK_UPPER.has(SYM[n]) ? uprightRun(SYM[n]) : mathRun(SYM[n])];
+      return [uprightRun(n)];
+    }
+    if (c === "{") return group();
+    if (c === "'") { i++; return [mathRun("′")]; }
+    if (c === " ") { i++; return []; }
+    const m = src.slice(i).match(/^(?:[0-9.]+|[a-zA-Z]|.)/u);
+    i += m[0].length;
+    return [mathRun(m[0] === "-" ? "−" : m[0])];
+  }
+  const out = [];
+  let pendingSum = null;
+  const push = (nodes) => { for (const x of nodes) { if (pendingSum) pendingSum.items.push(x); else out.push(x); } };
+  const closeSum = () => {
+    if (pendingSum) { const s = pendingSum; pendingSum = null; out.push(new MathSum({ children: s.items, subScript: s.sub })); }
+  };
+  while (i < src.length) {
+    if (/^\s*[+=]/.test(src.slice(i))) closeSum();              // 総和の範囲は次の + または = まで
+    let base = atom();
+    if (base.length === 1 && base[0].sum) { closeSum(); pendingSum = { sub: base[0].sub, items: [] }; continue; }
+    let sub, sup;
+    while (src[i] === "_" || src[i] === "^" || src[i] === "'") {
+      if (src[i] === "'") { i++; base = [...base, mathRun("′")]; continue; }
+      const k = src[i++];
+      const g = group();
+      if (k === "_") sub = g; else sup = g;
+    }
+    if (sub && sup) base = [new MathSubSuperScript({ children: base, subScript: sub, superScript: sup })];
+    else if (sub) base = [new MathSubScript({ children: base, subScript: sub })];
+    else if (sup) base = [new MathSuperScript({ children: base, superScript: sup })];
+    push(base);
+  }
+  closeSum();
+  return out;
+}
+
 function displayMath(src) {
   const tagM = src.match(/\\tag\{([^}]*)\}/);
-  const runs = parseMath(src).map((r) => new TextRun({
-    text: r.t, size: HP(BODY_PT), font: F_BODY, italics: r.italic, subScript: r.sub, superScript: r.sup,
-  }));
-  if (tagM) runs.push(new TextRun({ text: `\t(${tagM[1]})`, size: HP(BODY_PT), font: F_BODY }));
+  const children = [new TextRun({ children: [new Tab()], size: HP(BODY_PT) }), new OMath({ children: ommlFrom(src) })];
+  if (tagM) children.push(new TextRun({ children: [new Tab(), `(${tagM[1]})`], size: HP(BODY_PT), font: F_BODY }));
   return new Paragraph({
-    children: [new TextRun({ text: "\t", size: HP(BODY_PT) }), ...runs],
+    children,
     tabStops: [{ type: TabStopType.CENTER, position: Math.round(CONTENT_W / 2) },
                { type: TabStopType.RIGHT, position: CONTENT_W }],
-    spacing: { before: 60, after: 60, line: LINE, lineRule: LineRuleType.AT_LEAST },
+    spacing: { before: 120, after: 120, line: 360, lineRule: LineRuleType.AT_LEAST },
   });
 }
 
 function listItem(text, marker) {
   // 番号はMarkdownに書かれた数字をそのまま使う（途中に空行や段落があっても番号がずれない）
   return new Paragraph({
-    children: [new TextRun({ text: `${marker}\t`, size: HP(BODY_PT), font: F_BODY }), ...runsFromInline(styleRefs(text))],
+    children: [new TextRun({ children: [marker, new Tab()], size: HP(BODY_PT), font: F_BODY }), ...runsFromInline(styleRefs(text))],
     tabStops: [{ type: TabStopType.LEFT, position: 440 }],
     indent: { left: 440, hanging: 440 },
     alignment: AlignmentType.JUSTIFIED,
@@ -443,8 +545,11 @@ function convert(md, { refs = false } = {}) {
       while (i < lines.length && lines[i].startsWith(">")) { q.push(lines[i].replace(/^>\s?/, "")); i++; }
       const content = q.filter((l) => l.trim() !== "");
       const tbl = content.filter((l) => l.trim().startsWith("|"));
-      if (/^\*\*(図|Figure)\s*[0-9]/.test(content[0] || "") && tbl.length >= 2) {
-        blocks.push(figureBox(tbl), figureCaption(content[0]));
+      const im = content.map((l) => l.match(/^<!--\s*image:\s*(\S+)\s+(\d+)\s*-->$/)).find(Boolean);
+      const picture = im && figureImage(im[1], Number(im[2]));
+      if (/^\*\*(図|Figure)\s*[0-9]/.test(content[0] || "") && (picture || tbl.length >= 2)) {
+        blocks.push(...(picture ? [picture] : [new Paragraph({ children: [], keepNext: true, spacing: { before: 0, after: 0, line: 160, lineRule: EXACT } }), figureBox(tbl)]),
+          figureCaption(content[0]));
       } else {
         for (const l of content) blocks.push(bodyParagraph(l));
       }
@@ -457,7 +562,7 @@ function convert(md, { refs = false } = {}) {
       continue;
     }
     if (/^\*\*(表|Table)\s*[0-9]/.test(line)) { blocks.push(tableCaption(line)); i++; continue; }
-    if (line.trim().startsWith("$$")) {                           // 別行立て数式
+    if (line.trim().startsWith("$$")) {                           // 別行立て数式（Wordの数式オブジェクト）
       let s = line.trim();
       while (!(s.length > 2 && s.endsWith("$$"))) { i++; s += " " + lines[i].trim(); }
       const dm = displayMath(s.slice(2, -2).trim());

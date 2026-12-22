@@ -15,7 +15,7 @@ description: >-
 ## 手順
 
 1. **必ず最初に正準マニュアルを読む**:
-   - [docs/08_mechanical_testing_excel_origin_dic.md](../../../docs/08_mechanical_testing_excel_origin_dic.md) を読み込み、試験片規格（$L_0 = 7.5\text{ mm}$、Considère一様伸び比較原則）、初期50 MPaプラトー解消予荷重SOP、Excel数式、Origin日本語版メニュー名、VIC-2D設定を確認する。
+   - [docs/08_mechanical_testing_excel_origin_dic.md](../../../docs/08_mechanical_testing_excel_origin_dic.md) を読み込み、試験片規格（平行部 $10\times2$ mm と小型 $7.5\times1\times1$ mm の2種類、Considère一様伸び比較原則）、初期50 MPaプラトー解消予荷重SOP、Excel数式、Origin日本語版メニュー名、VIC-2D設定を確認する。
    - 時効硬化曲線データの最新値が必要な場合は [docs/04_aging_kinetics_and_decarburization.md](../../../docs/04_aging_kinetics_and_decarburization.md) §2 も参照する。
 2. **厳守すべき解析ルール**:
    - **二重平滑化の禁止**: ①Excelテンプレート完結方式（`Δε=0.001` ビン平均＋半幅 `n=20` 中心差分 → Originは描画のみ）と ②Origin微分方式（Excel等間隔リサンプル `I, J` 列のみ → Origin `解析 > 数学 > 微分` SG次数2・窓31–51点）の**どちらか一方のみ**を使う。

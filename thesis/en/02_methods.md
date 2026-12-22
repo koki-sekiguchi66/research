@@ -1,129 +1,136 @@
-# Chapter 2 Experimental Procedure
+# Chapter 2 Experimental procedure
 
 ## 2.1 Material
 
-The material was a plate about 10 mm thick produced by vacuum induction melting of a 30 kg ingot, hot forging and hot rolling (manufactured by Nippon Steel Technology Co., Ltd.). Hot rolling was performed in seven passes after holding at 1150 °C for 2 h (finishing at about 909 °C); no high-temperature homogenization was applied. The chemical composition is listed in Table 2.1. The O and N contents are extremely low, so oxides and VN hardly form.
+A hot-rolled plate about 10 mm thick with a nominal composition of Fe-24Ni-0.5C-0.8V (mass%), produced by Nippon Steel Technology, was used. A 30 kg ingot was made by vacuum induction melting, hot-forged at 1200 °C, held at 1150 °C for 2 h, and hot-rolled in seven passes (finishing temperature about 909 °C). The chemical composition is shown in Table 2.1.
 
-**Table 2.1** Chemical composition of the material and the matrix composition when all V precipitates as VC [CALC].
+**Table 2.1** Chemical composition of the material and the matrix composition when all V precipitates as VC (mass%).
 
 | | Fe | Ni | C | V | Mn | O | N |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Measured (mass%) [MEAS] | Bal. | 24.01 | 0.490 | 0.731 | 0.04 | 0.002 | 0.0013 |
-| Measured (at%) [CALC] | Bal. | 22.69 | 2.262 | 0.795 | 0.040 | 0.007 | 0.005 |
-| Matrix after complete V precipitation (mass%) [CALC] | Bal. | 24.23 | 0.321 | 0 | 0.040 | — | — |
+| Material | Bal. | 24.01 | 0.490 | 0.731 | 0.04 | 0.002 | 0.0013 |
+| Matrix after full precipitation of V | Bal. | 24.23 | 0.321 | 0 | 0.04 | — | — |
 
-The matrix composition was obtained as follows. When 0.731 g of V in 100 g of alloy precipitates completely as 1:1 VC, $0.731 \times 12.011/50.94 = 0.172$ g of C is consumed and 0.903 g of VC is formed. Dividing the remaining 0.318 g of C by the matrix mass reduced by the VC (99.10 g) gives a matrix carbon content of 0.321 mass%. The corresponding VC volume fraction is 1.26 vol%, using the densities of VC and $\gamma$ (5.77 and 8.08 g/cm³) [CALC]. If VC is carbon-deficient (e.g., VC$_{0.88}$), slightly more carbon remains in the matrix (0.34 mass%).
+The matrix composition was calculated from the mass balance, assuming that all V precipitates as stoichiometric VC. In 100 g of the material, 0.731 g of V combines with 0.172 g of C to form 0.903 g of VC. The matrix C content becomes 0.321 mass%, and the volume fraction of VC is 1.26% (densities: 5.77 g/cm³ for VC and 8.08 g/cm³ for $\gamma$). If VC is deficient in C (for example, VC$_{0.88}$), the matrix C content becomes 0.34 mass%.
+
+The solvus temperature and the equilibrium volume fraction of VC were calculated with Thermo-Calc (database TCFE12) [25]. In the equilibrium state, this alloy contains graphite below about 700–780 °C. Because graphite was not detected after the aging times used in this study (Section 3.4.3), the metastable $\gamma$ + VC equilibrium excluding graphite and ferrite was calculated.
 
 ## 2.2 Thermomechanical processing
 
-The processing routes are summarized in Figure 2.1.
+The thermomechanical processes are shown in Figure 2.1, and the specimen designations are listed in Table 2.2. The material was held at 1250 °C for 30 min in Ar and water-quenched to dissolve VC (solution-treated material, ST). To remove the decarburized surface layer, at least 1 mm was ground from each rolling surface before cold rolling.
 
-> **Figure 2.1** Processing routes.
+> **Figure 2.1** Thermomechanical processes of (a) the solution-treated (ST) series, (b) the coarse-grained (CG) series and (c) the fine-grained (FG) series. The illustrations on the right show the microstructures after aging; red dots indicate fine VC precipitated during aging, and black dots indicate VC remaining after annealing.
 >
-> | (a) Fine-grained series (FG) | (b) Coarse-grained series (CG) | (c) Solution-treated material (ST, reference) |
+> <!-- image: fig2_1 150 -->
+>
+> | (a) ST series | (b) CG series | (c) FG series |
 > | :--- | :--- | :--- |
-> | As received → 1250 °C × 30 min (Ar), water quench → grind 1 mm from each ND surface → 90 % cold rolling (10 → 1 mm) → 900 / 1000 / 1100 °C × 10 min (plate annealing, water quench) → salt-bath aging at 700 °C for 100 / 300 / 600 min, water quench | As received → 80 % cold rolling (10 → 2 mm) → 1250 °C × 2 min (plate annealing, Ar, water quench) → salt-bath aging at 700 °C for 100 / 300 / 600 min (1200 min for DSC and XRD only), water quench | As received → 1250 °C × 30 min, water quench → salt-bath aging at 500 / 600 / 700 °C for 100–600 min (for hardness) |
-> | Temperature–time schematic with labels "VC dissolved", "γ+VC two-phase field", "VC precipitation" | Same | Same |
+> | As-received → 1250 °C, 30 min (Ar), W.Q. → salt-bath aging at 500, 600, 700 °C for 100, 300, 600 min, W.Q. | As-received → 1250 °C, 30 min (Ar), W.Q. → 80% cold rolling (to about 2 mm) → 1250 °C, 2 min, W.Q. → salt-bath aging at 700 °C for 100, 300, 600 min, W.Q. | As-received → 1250 °C, 30 min (Ar), W.Q. → 90% cold rolling (to about 1 mm) → 900, 1000, 1100 °C, 10 min, W.Q. → salt-bath aging at 700 °C for 100, 300, 600 min, W.Q. |
 
-**Solution treatment.** Specimens were held at 1250 °C for 30 min in Ar and water quenched. To remove the decarburized surface layer (an $\alpha'$ layer of 40–100 µm at the edges), at least 1 mm was ground from each ND surface before cold rolling.
+For the coarse-grained (CG) material, the solution-treated plate was cold-rolled by 80% (thickness about 2 mm), annealed at 1250 °C for 2 min and water-quenched. Annealing for 1.5 min and 3 min was also performed to examine the effect of the annealing time. For the fine-grained (FG) material, the solution-treated plate was cold-rolled by 90% (thickness about 1 mm), annealed at 900, 1000 or 1100 °C for 10 min and water-quenched. Cold rolling was performed at room temperature parallel to the hot-rolling direction (RD). Annealing was performed in a vertical tube furnace (Toyo Kagaku Sangyo, TG-2250), in which the plates were hung one by one with Pt wire. The end regions of the rolled plates (3–5 mm in the transverse direction (TD) and 10–20 mm in RD) were not used, to avoid the influence of the surface layer.
 
-**Cold rolling.** Plates were rolled unidirectionally parallel to the hot-rolling RD to 90 % (1 mm thick) for the fine-grained series and to 80 % (2 mm thick) for the coarse-grained series. Because the former surface layer is elongated and remains at the plate ends, at least 3–5 mm from the TD edges and 10 mm (80 %) or 20 mm (90 %) from both RD ends were discarded.
+ST, CG-0 and the FG materials were aged in a neutral KCl–NaCl salt bath and water-quenched. The aging temperature was 700 °C and the aging times were 100, 300 and 600 min. ST was also aged at 500 and 600 °C. To remove the influence of decarburization during aging, 120–150 µm was ground from each rolling surface before specimens were cut. The decarburization depth estimated from the diffusivity of C in $\gamma$ [26,27] is about 100 µm for 600 min at 700 °C even when the surface C content is assumed to be zero, which is smaller than the ground depth.
 
-**Annealing.** Plates (about 1 × 10 × 20 mm or 2 × 15 × 30 mm) were suspended one by one with Pt wire in a vertical tube furnace (Toyo Kagaku Sangyo TG-2250, inner diameter 22 mm), held for the prescribed time and water quenched. Tensile specimens were cut from the annealed plates, because annealing in the specimen shape changes the heating time constant by up to a factor of 1.8 depending on the thickness-to-width ratio, so that the thermal histories of short anneals at 1250 °C would differ (Section 3.1.3).
+**Table 2.2** Specimen designations and thermomechanical processes.
 
-**Aging.** Plates were aged in a neutral KCl–NaCl salt bath at 700 °C, water quenched and immediately cleaned in warm water and ultrasonically. Several plates were aged simultaneously with gaps of 1–2 mm. After aging, 120–150 µm was ground from each ND surface before tensile specimens were cut by wire electrical discharge machining. Decarburization during salt-bath aging at 700 °C was judged negligible. The decarburization depth estimated from the carbon diffusivity in $\gamma$ [25,26] for an open system (about 100 µm for 10 h) is smaller than the ground thickness, and in a clean neutral salt bath the carbon loss at the surface itself is small (≤ 0.02 mass%) [CALC]. Moreover, the $\alpha'$ previously observed in cross-sections of aged specimens was caused by cooling during electropolishing at −20 to −30 °C: it disappeared when electropolishing was performed at room temperature, and no surface $\alpha'$ was found in TD cross-sections of specimens ground by 150 µm on both sides [MEAS].
+| Designation | Thermomechanical process | Mean grain size |
+| :--- | :--- | :---: |
+| ST | 1250 °C, 30 min, W.Q. | about 400 µm [to be verified: provisional manual measurement, to be measured again] |
+| ST-A$t$ | ST → 700 °C, $t$ min ($t$ = 100, 300, 600) | same as ST |
+| CG-0 | ST → 80% cold rolling → 1250 °C, 2 min | 85 µm |
+| CG-A$t$ | CG-0 → 700 °C, $t$ min ($t$ = 100, 300, 600) | 85 µm |
+| FG900-0, FG1000-0, FG1100-0 | ST → 90% cold rolling → 900, 1000, 1100 °C, 10 min | 1.1, 1.4, 6 µm |
+| FG$T$-A$t$ | FG$T$-0 → 700 °C, $t$ min ($t$ = 100, 300, 600) | same as annealed |
+| V-free 0.3C | Fe-24Ni-0.3C, recrystallized (Kang [12]) | about 8 µm |
 
-The sample designations used in this thesis are listed in Table 2.2.
+The measurements performed on each specimen are listed in Table 2.3.
 
-**Table 2.2** Sample designations and thermomechanical processing used in this thesis.
+**Table 2.3** Measurements performed on each specimen (○: performed, —: not performed) [to be verified: ◎ planned].
 
-| Code | Processing | Main purpose |
-| :--- | :--- | :--- |
-| ST | Solution treated at 1250 °C for 30 min, water quenched | Reference (VC dissolved, grain size 150–300 µm); aging-hardening curves |
-| FG900-0 / FG1000-0 / FG1100-0 | ST → 90 % CR → 900 / 1000 / 1100 °C for 10 min | Fine-grained material containing VC (as annealed) |
-| FG*T*-A*t* | As above → 700 °C for *t* min (*t* = 100, 300, 600) | Aged fine-grained material |
-| CG-0 | As received → 80 % CR → 1250 °C for 2 min | Coarse-grained material with VC almost fully dissolved (as annealed) |
-| CG-A*t* | CG-0 → 700 °C for *t* min (*t* = 100, 300, 600; 1200 for DSC and XRD only) | Aged coarse-grained material |
-| Kang 0 %CR | V-free Fe-24Ni-0.3C, recrystallized (grain size about 8 µm) [12] | Reference for DIMT behavior |
+| Specimen | Microscopy | Hardness | Tensile test | EBSD after tension | Synchrotron XRD | Laboratory XRD | DSC | TEM |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| ST | ○ | ○ | ○ | — | — | ◎ | ○ | — |
+| ST-A100 to A600 | ○ | ○ | — | — | — | ◎ | ○ | — |
+| CG-0 | ○ | ◎ | ○ | ◎ | — | ◎ | ◎ | — |
+| CG-A100 | ◎ | ◎ | ○ | ◎ | — | ◎ | ◎ | — |
+| CG-A300, A600 | ◎ | ◎ | ○ | ◎ | — | ◎ | ◎ | ◎ |
+| FG900, FG1000 | ○ | — | ○ | ○ | — | — | — | — |
+| FG1100-0 | ○ | — | ○ | ◎ | ○ | — | ◎ | — |
+| FG1100-A100, A300 | ○ | — | ○ | — | — | — | — | — |
+| FG1100-A600 | ○ | — | ○ | ◎ | ○ | — | ◎ | — |
 
-## 2.3 Thermodynamic calculation
+## 2.3 Microstructure observation
 
-The equilibrium between $\gamma$ (FCC_A1) and VC (FCC_A1#2) was calculated with the Property Diagram module of Thermo-Calc (database TCFE12) [27]. At equilibrium the alloy enters a three-phase field containing graphite below about 700–780 °C, but graphite does not nucleate within the experimental time scale (confirmed in Section 3.2.4). The metastable $\gamma$ + VC equilibrium was therefore calculated with the GRAPHITE and BCC_A2 phases suspended. Mole fractions were converted to volume fractions using the molar volumes.
+Microstructures were observed with a field emission-type scanning electron microscope (FE-SEM; JEOL, JSM-7100F and JSM-7800F [to be verified: microscope used]) equipped with an electron backscatter diffraction (EBSD) detector. Undeformed specimens were observed on the RD–ND section, where ND is the normal direction of the plate.
 
-## 2.4 Specimen preparation and microstructure observation
+Precipitates were observed in backscattered electron (BSE) images. The specimens were ground with SiC paper up to 4000 grit and finished with 1 µm diamond suspension and colloidal silica (OPS). Electropolishing was not used for the observation of precipitates because it preferentially dissolves VC. The accelerating voltage was 10 kV and the working distance was 10 mm, and the area fraction and equivalent circle diameter of the precipitates were measured with ImageJ. Considering the escape depth of electrons under this condition [28] and the resolution of the images, the smallest VC that can be observed is 30–50 nm. High-resolution observation of the aged materials at 5–7 kV and a working distance of 4–8 mm is also performed [to be verified: change to the past tense after the experiment].
 
-**Polishing.** After mechanical grinding with SiC paper to #4000, specimens were finished according to the purpose. Vibration polishing with colloidal silica (OPS) was used for BSE observation of VC, hardness near edges and EBSD of aged specimens, because electropolishing preferentially dissolves VC and rounds the edges. Electropolishing in 8–10 % perchloric acid–methanol at room temperature (18–20 V, 20 s) was used for grain-size measurement by EBSD and for hardness. Because electropolishing an aged specimen at low temperature (−20 °C) produces $\alpha'$ by cooling (Section 3.3.5), all electropolishing was performed at room temperature.
+For EBSD measurements, specimens were electropolished in an 8–10% perchloric acid–methanol solution at room temperature at 18–20 V for 20 s, or finished with OPS. Because electropolishing of the aged materials at a low temperature causes martensite to form on cooling, all electropolishing was performed at room temperature. The accelerating voltage was 15–20 kV, and the step size was 0.05–0.2 µm for the fine-grained materials and 2–5 µm for the coarse-grained materials. The data were analyzed with TSL OIM Analysis. The mean grain size is the number-average equivalent circle diameter of regions surrounded by boundaries with misorientations of 15° or more, and Σ3 annealing twin boundaries were not counted as grain boundaries. After tensile tests, the ND plane at mid-thickness of the uniformly deformed part (Figure 2.2(c)) was measured to obtain the area fraction of $\alpha'$. The step size was 0.05–0.1 µm for the fine-grained materials and 0.2–0.3 µm for the coarse-grained materials, and the fraction of non-indexed regions was recorded.
 
-**SEM-BSE.** VC was observed in the compositional mode at an accelerating voltage of 10 kV and a working distance of 10 mm. Under this condition the escape depth of backscattered electrons is 150–250 nm, and the smallest identifiable VC diameter is about 30–50 nm. The area fraction and equivalent circle diameter of the precipitates were measured with ImageJ. Because particles within the escape depth are projected onto the image, the area fraction of 100 nm-class VC is about 1.5–1.6 times the volume fraction [28] [CALC]. In addition, the distribution of precipitates before deformation was observed in several fields per condition in high-resolution BSE images taken at 5–7 kV, a working distance of 4–8 mm and a small probe current (about 0.7 nA) with frame integration. Under this condition, the diameter can be measured down to about 30 nm, and particles of 20–30 nm can only be detected. Smaller VC cannot be evaluated by BSE.
+VC in CG-A300 and CG-A600 was observed with a transmission electron microscope (TEM) [to be filled: model and accelerating voltage]. The size distribution and number density were measured on extraction replicas, and the orientation relationship with the matrix was examined in thin foils prepared by focused ion beam [to be verified: after the experiment].
 
-**EBSD.** Measurements were performed at 15–20 kV and analyzed with TSL OIM Analysis. The grain size was defined as the number-averaged equivalent circle diameter of regions bounded by high-angle boundaries (≥ 15°), with Σ3 annealing twin boundaries ($\langle111\rangle/60°$, tolerance 5°) excluded from the grain boundaries (the same definition as Mao et al. [4] and Chen et al. [24]). The step size was 0.05–0.2 µm for the fine-grained materials (several fields of at least 200 × 200 µm for the 1100 °C material) and 2–5 µm for the coarse-grained materials. After tensile testing, $\alpha'$ was measured on a surface (ND plane) cut from the uniformly deformed part of the gauge section and ground to the mid-thickness. For the fine-grained materials, at least three fields of 50 × 50 µm (about 70 grains) were measured per specimen with a step of 0.05–0.1 µm, and $f_{\alpha'}$ is given as the average of the fields. For the coarse-grained materials, a high-magnification field covers only part of one grain and DIMT depends strongly on grain orientation; $f_{\alpha'}$ was therefore measured with a step of 0.2–0.3 µm on a wide field (about 400 µm square) containing at least 30 grains, and high-magnification measurements with a step of 0.05–0.1 µm were used to observe the morphology and nucleation sites of $\alpha'$ and shear bands in selected grains. The fraction of unindexed points was always reported, and the grip section of the same specimen was prepared in the same way to confirm the absence of polishing-induced $\alpha'$. For the fine-grained materials, the same field was imaged by BSE before the EBSD measurement to examine the spatial relation between the coarse VC remaining from annealing and $\alpha'$. Because the spatial resolution of EBSD (several tens of nanometres) cannot resolve individual fine VC formed during aging, the relation between VC and $\alpha'$ was evaluated as a comparison between aging conditions, except for the coarse VC visible by BSE.
+## 2.4 Hardness test
 
-**TEM.** Undeformed CG-A300 and CG-A600 were observed by transmission electron microscopy [to be filled: instrument and accelerating voltage]. The size distribution and number density of VC were measured on carbon extraction replicas; the orientation relationship with the matrix, coherency strain contrast and the Fe and Ni contents of VC (STEM-EDS) were examined on thin foils. To avoid $\alpha'$ formation during low-temperature electropolishing, thin foils were prepared at room temperature by focused ion beam (FIB) milling, with final milling at 5 kV or lower, from undeformed parts with the same heat treatment (e.g. the mid-thickness of the grip section of a tensile specimen) [to be filled: FIB instrument]. Two conditions of the same series were chosen so that the preparation and imaging conditions were identical and the differences in particle size and number density between aging stages could be compared. The VC newly precipitated by aging the fine-grained material was evaluated from high-resolution BSE images and the strengthening (Section 4.2.1).
+Vickers hardness was measured with a load of 9.8 N and a holding time of 10 s. After mechanical polishing, the specimens were electropolished at room temperature to remove $\alpha'$ formed by polishing, and ten points were measured in the central part of each specimen. The results are given as the mean and the standard deviation.
 
-## 2.5 Hardness test
+## 2.5 Tensile test
 
-Vickers hardness (load 9.8 N, dwell 10 s, HV1) was measured at least ten times per condition at the center of specimens (at least 2.5 $d$ from the edges) that had been mechanically polished flat in a holder and electropolished at room temperature. Error bars show the sample standard deviation.
+Tensile tests were carried out at room temperature at an initial strain rate of 8.3×10$^{-4}$ s$^{-1}$ on a universal testing machine (SHIMADZU, AG-100kN Xplus). The shapes of the specimens are shown in Figure 2.2. For the solution-treated and coarse-grained materials, specimens with a gauge length of 10 mm, a width of 2 mm and a thickness of 2 mm (Figure 2.2(a)) were used. For the fine-grained materials, specimens with a gauge length of 7.5 mm, a width of 1 mm and a thickness of 1 mm (Figure 2.2(b)) were used [to be verified: some FG900 and FG1000 tests used 10 mm × 2 mm × 1 mm specimens]. The specimens were cut from the heat-treated plates by wire electrical discharge machining so that the tensile direction was parallel to RD. The damaged layer on the cut surfaces was removed by grinding 30–50 µm from each side parallel to the tensile direction, and the dimensions after grinding were used to calculate the cross-sectional area.
 
-## 2.6 Tensile and interrupted tests
+> **Figure 2.2** Shapes and sampling direction of the tensile specimens: (a) specimen for the solution-treated and coarse-grained materials, (b) specimen for the fine-grained materials, and (c) sampling direction from the plate and the EBSD plane after the tensile test. The grip and shoulder parts are drawn schematically.
+>
+> <!-- image: fig2_2 150 -->
+>
+> | (a) ST and CG materials | (b) FG materials | (c) Sampling direction and observation plane |
+> | :--- | :--- | :--- |
+> | Gauge part 10 × 2 × 2 mm. Grip and shoulder dimensions to be added from the drawing [to be verified] | Gauge part 7.5 × 1 × 1 mm | Tensile direction ∥ RD, thickness ∥ ND. EBSD on the ND plane at mid-thickness |
 
-**Specimens.** Flat specimens with a gauge length of 7.5 mm were used. The cross-section was 1 × 2 mm (ND × TD) for the fine-grained materials, 2 × 2 mm for the coarse-grained materials [to be verified: cross-section of the aged CG specimens], and about 0.5 mm thick and 1 mm wide for SPring-8. The tensile direction was RD. Because the shape ratio $L_0/\sqrt{A_0}$ differed between conditions, ductility was compared by the uniform elongation (UE), not by the total elongation.
+The strain of the fine-grained materials was obtained by digital image correlation (DIC). A random speckle pattern applied to the specimen surface was recorded continuously with a CCD camera, and the elongation of the gauge part was analyzed with VIC-2D (Correlated Solutions). The strain of the coarse-grained and solution-treated materials was obtained from the crosshead displacement [to be verified: rewrite after retests with DIC]. In this case, the deformation of the grips and the machine was estimated from the apparent slope in the elastic range and subtracted from the total displacement. The 0.2% proof stress was taken as the yield strength. Between conditions with different specimen shapes, ductility was compared by the uniform elongation up to the maximum load and not by the total elongation.
 
-**Test conditions.** Tests were performed at room temperature at an initial strain rate of $8.3\times10^{-4}$ s$^{-1}$. To remove the apparent initial plateau caused by seating in the grips, a preload equivalent to 150 MPa was applied and released to 20–30 MPa, and only the displacement was zeroed before the test. Strain was obtained from a virtual extensometer by DIC (VIC-2D) analysis of a random pattern on the specimen surface.
+The work-hardening rate was obtained by converting the nominal stress–strain curve to a true stress–strain curve, averaging it at true strain intervals of 0.001, and taking the slope within ±0.02 of each strain. The work-hardening rate decreases in the early stage of deformation and starts to increase when DIMT occurs. In this thesis, the true stress at which the work-hardening rate reaches its minimum is denoted by $\sigma_\text{min}$ and is used as a measure of the stress at which work hardening by DIMT becomes significant.
 
-**Work-hardening rate.** Nominal stress–strain data were converted to true stress–strain, resampled at equal strain intervals of 0.001, and differentiated by central differences (window 0.04) to obtain $\theta$. Smoothing was applied only once, because double smoothing distorts the shape of the peaks.
+To follow the progress of DIMT, tests were interrupted at true strains of 0.30 and 0.45 for FG1100-0 and FG1100-A600 and at a true strain of 0.20 for CG-A300 and CG-A600 [to be verified: decide from the work-hardening curves], and these specimens were measured by EBSD together with the fractured specimens [to be verified: after the experiment].
 
-**Interrupted tests.** To compare $\alpha'$ at the same strain, FG1100-0 and FG1100-A600 were interrupted at true strains of $\varepsilon$ = 0.30 and 0.45 (the range in which the difference from the V-free steel appears, Section 4.3), and CG-A300 and CG-A600 at $\varepsilon$ = 0.20 [to be verified: strain chosen from the work-hardening curves]; the true stress at interruption was recorded. These specimens and the uniformly deformed parts of the fractured specimens of all conditions were measured by EBSD [to be verified: number of specimens].
+## 2.6 Differential scanning calorimetry
 
-The onset stress of DIMT, $\sigma_\text{onset}$, was defined as the true stress at which $\alpha'$ was first detected by in-situ XRD (FG1100-A600) or, for conditions without in-situ XRD, the true stress at which the work-hardening rate $\theta$ starts to rise; the presence of $\alpha'$ was confirmed by EBSD of interrupted specimens. Because the interruption strains are limited to a few points, the onset stress was not determined from EBSD alone. The true stress at which untransformed $\gamma$ reaches the plastic instability condition ($\theta = \sigma$) was denoted $\sigma_\text{instab}$.
+$M_s$ was measured by differential scanning calorimetry (DSC) [to be filled: model]. Specimens cut from the central part of the solution-treated and aged blocks [to be filled: dimensions and mass] were cooled from room temperature to −100 °C at 10 °C/min, and the onset temperature of the first exothermic peak was taken as $M_s$. One measurement was made for each condition [to be verified: replace with the mean and range after three or more measurements].
 
-## 2.7 Synchrotron XRD at SPring-8
+## 2.7 Synchrotron X-ray diffraction
 
-At BL13XU of SPring-8, synchrotron X-rays of 30 keV (wavelength $\lambda$ = 0.413278 Å) were transmitted through the specimen in the thickness direction, and part of the Debye–Scherrer rings was recorded with the one-dimensional detector MYTHEN (camera length about 0.72 m). The angle was calibrated with a CeO$_2$ standard. The specimens were FG1100-0 and FG1100-A600.
+For FG1100-0 and FG1100-A600, identification of precipitates, measurement of lattice parameters and measurement of the $\alpha'$ fraction during deformation were performed by transmission X-ray diffraction (XRD) at BL13XU of SPring-8. The setup and the specimen are shown in Figure 2.3. A monochromatic X-ray beam with an energy of 30 keV (wavelength 0.0413 nm) was incident in the thickness direction of the specimen, and diffraction profiles were measured with six serially connected one-dimensional detectors (MYTHEN, Dectris). The camera length was about 0.72 m, and the diffraction angle was calibrated with a CeO$_2$ standard. The gauge part of the specimen was 7.5 mm long, 1 mm wide and about 0.5 mm thick.
 
-**Static measurements.** Long-exposure measurements before tensile loading were used to identify the precipitates and to determine the lattice parameter of $\gamma$. Nine $\gamma$ reflections (111–422) were fitted with pseudo-Voigt functions, and the lattice parameter that best satisfied Bragg's law for all peak positions was obtained by least squares.
+> **Figure 2.3** (a) Setup of the in-situ XRD measurement at SPring-8 and (b) shape of the specimen.
+>
+> | (a) Setup | (b) Specimen |
+> | :--- | :--- |
+> | Insert the author's figure (ResearchReport, 2026-12-04, p. 8) | Insert the specimen drawing from the same slide |
 
-**In-situ tensile tests.** Diffraction patterns were recorded every 1 s during loading with a small tensile machine. Strain was obtained by DIC of images taken simultaneously. The $\alpha'$ fraction was obtained by the direct comparison method:
+Undeformed specimens were measured with a long exposure. The lattice parameter of $\gamma$ was determined by the least-squares method from the positions of nine reflections from 111 to 422, which were fitted with pseudo-Voigt functions. During tensile deformation at an initial strain rate of 8.3×10$^{-4}$ s$^{-1}$, a diffraction profile was recorded every 1 s, and the strain was obtained by DIC from images taken simultaneously. The volume fraction of $\alpha'$, $f_{\alpha'}$, was calculated by the direct comparison method using the following equation [29,30]:
 
 $$f_{\alpha'} = \frac{\sum_j w_j I_j^{\alpha'}/R_j^{\alpha'}}{\sum_j w_j I_j^{\alpha'}/R_j^{\alpha'} + \sum_i w_i I_i^{\gamma}/R_i^{\gamma}} \tag{2.1}$$
 
-where $I$ is the integrated intensity and $R$ is the theoretical intensity calculated from the structure factor, multiplicity, Lorentz-polarization factor and temperature factor. Atomic scattering factors were calculated with the Cromer–Mann coefficients. The reflections used were $\gamma${111, 200, 220, 311} and $\alpha'${110, 211}. The specimen had a strong fiber texture, and $I/R$ differed by up to a factor of about 560 between reflections of the same phase, so that $f_{\alpha'}$ depends strongly on the choice of reflections [MEAS]. A weighting method was therefore adopted in which the weight $w$ is the fraction of the unit sphere occupied by the equivalent poles of each reflection family (convention C: $\gamma$ 111/200/220/311 = 0.169/0.091/0.264/0.476, $\alpha'$ 110/211 = 0.270/0.730) [CALC] [29,30]. For comparison, the values with equal weights (convention A) and with the previous laboratory convention (convention B: $\gamma${111, 200, 311}/$\alpha'${110, 211, 200}, with $\alpha'$200 included in the denominator with zero intensity) are also given.
+where $I$ is the integrated intensity of a reflection, $R$ is the theoretical intensity calculated from the structure factor, multiplicity, Lorentz-polarization factor and temperature factor, and $w$ is the weight of the reflection. The 111, 200, 220 and 311 reflections of $\gamma$ and the 110 and 211 reflections of $\alpha'$ were used. To reduce the influence of the texture developed by cold rolling and annealing, the weight was set to the fraction of the unit sphere covered by the normals of each plane family (0.169, 0.091, 0.264 and 0.476 for 111, 200, 220 and 311 of $\gamma$, and 0.270 and 0.730 for 110 and 211 of $\alpha'$).
 
 ## 2.8 Estimation of the matrix carbon content
 
-The change in the matrix carbon content upon aging was obtained in three steps without assuming thermodynamic equilibrium (Figure 2.2).
+The change in the matrix C content $C_\text{m}$ by aging was estimated from the lattice parameter of $\gamma$. The lattice parameter $a$ of V-free Fe-24Ni-$x$C steels ($x$ = 0.3, 0.5, 0.6 and 1.0) made in our laboratory is expressed by the following line, as shown in Figure 2.4:
 
-1. **Matrix carbon of the aged material.** The lattice parameter of the aged material was almost identical to that of the V-free Fe-24Ni-0.3C alloy, and nearly all V precipitates at 700 °C. The matrix carbon of the aged material was therefore set to 0.31 mass% by mass balance (0.30–0.32 for VC$_{0.88}$ to VC$_{1.0}$).
-2. **Carbon loss upon aging.** The difference in lattice parameter $\Delta a$ before and after aging was divided by the coefficient $k_\text{eff} = k_\text{C} + 4.24\,k_\text{V} \approx 0.040$ Å/mass%, which accounts for the simultaneous 1:1 removal of C and V, to obtain $\Delta C$. $k_\text{C}$ = 0.0322 Å/mass% is the slope of the calibration line $a$ [Å] = 3.5793 + 0.0322[C] of four V-free Fe-24Ni-xC alloys of our laboratory (0.3, 0.5, 0.6 and 1.0C) [MEAS], which agrees with 0.033 in the Dyson–Holmes equation [31]. In the Dyson–Holmes equation, the carbon coefficient is based on measurements of Fe–C alloys [32], and the coefficients of substitutional elements on a regression of Cr–Ni austenitic steels. $k_\text{V}$ = 0.0018 Å/mass% is the value of the Dyson–Holmes equation [LIT]. Because a difference is taken, the Fe and Ni terms and any offset of the absolute lattice parameter between measurement systems cancel out.
-3. **Matrix carbon of the annealed material.** Obtained as the sum of 1 and 2.
+$$a\,[\text{Å}] = 3.5793 + 0.0322\,[\text{mass\%C}] \tag{2.2}$$
 
-> **Figure 2.2** Three-step estimation of the matrix carbon content.
+The slope is almost equal to the coefficient of 0.033 Å/mass% in the Dyson–Holmes equation [31], in which the coefficient of C is based on measurements of Fe-C alloys [32].
+
+> **Figure 2.4** Relation between the lattice parameter of $\gamma$ and the C content in V-free Fe-24Ni-$x$C steels. Dotted lines indicate the lattice parameters of FG1100-0 and FG1100-A600.
 >
-> | (a) Lattice-parameter calibration of V-free Fe-24Ni-xC alloys | (b) Procedure |
-> | :--- | :--- |
-> | Horizontal axis: C (mass%) 0.2–1.1; vertical axis: $a_\gamma$ (Å). Four laboratory data (0.3C: 3.588, 0.5C: 3.599, 0.6C: 3.596, 1.0C: 3.6117 Å) and the regression line $a = 3.5793 + 0.0322$C. Dyson–Holmes equation (slope 0.033, intercept 0.006 Å lower) as a dashed line | ① $a_\gamma$ of aged material ≈ V-free 0.3C → mass balance gives $C_\text{m}$ = 0.31 → ② $\Delta a / k_\text{eff} = \Delta C$ → ③ $C_\text{m}$ of annealed material = ① + ② |
+> <!-- image: fig2_4 88 -->
+>
+> | Content (generated by thesis/scripts/make_figures.py) |
+> | :--- |
+> | Four V-free alloys (0.3C: 3.588, 0.5C: 3.599, 0.6C: 3.596, 1.0C: 3.6117 Å), Eq. (2.2), the Dyson–Holmes equation, and horizontal lines for FG1100-0 (3.5926 Å) and A600 (3.5882 Å) |
 
-## 2.9 Laboratory XRD
+When VC precipitates, C and V are removed from the matrix at an atomic ratio of about 1:1. Including the contribution of V to the change in the lattice parameter $\Delta a$ (0.0018 Å/mass% [31]), the change in the matrix C content $\Delta C_\text{m}$ is given by
 
-The matrix lattice parameter of the coarse-grained series was measured with a laboratory X-ray diffractometer [to be filled: instrument and radiation]. To remove the compressive residual-stress layer introduced by mechanical polishing (elastic strain of about $10^{-3}$, comparable to the $\Delta a/a$ to be measured), electropolishing at room temperature was repeated two or three times to remove at least 10–20 µm from the surface. To compensate for the poor grain statistics of the coarse grains, the specimen was rotated; Si powder was applied as an internal standard, and the lattice parameter was obtained by extrapolation with the Nelson–Riley function. The matrix carbon content was obtained from the difference from CG-0 using the same $k_\text{eff}$ as in Section 2.8.
+$$\Delta C_\text{m} = \frac{\Delta a}{0.0322 + 4.24 \times 0.0018} \approx \frac{\Delta a}{0.040} \tag{2.3}$$
 
-## 2.10 DSC measurement of $M_s$
+where 4.24 is the mass ratio of V to C. The value of $C_\text{m}$ of the aged material was taken as 0.31 mass% (0.30–0.32 mass% when the C deficiency of VC is considered) from the mass balance, because its lattice parameter agreed with that of the V-free 0.3C steel and almost all V precipitates at 700 °C. The value of $C_\text{m}$ of the annealed material was obtained by adding the change given by Eq. (2.3).
 
-Specimens were cooled from room temperature to −150 °C at 1 °C/min [to be verified: same condition as Nakatani and Mao] with a differential scanning calorimeter [to be filled: instrument], and the onset temperature of the first exothermic peak was taken as $M_s$ (the same definition as Mao et al. [4]). Specimens of about 2 × 2 × 1 mm (20–40 mg) were used, and at least three specimens were measured per condition. Because $M_s$ is determined by the most potent nucleation site, the scatter may be large in coarse-grained materials; the mean and the range are therefore given.
-
-## 2.11 Samples and evaluations
-
-**Table 2.3** Evaluations performed for each sample (○: performed; —: not performed) [to be filled: ◎ = to be done; reported as predicted values].
-
-| Sample | Microstructure (EBSD/BSE) | Hardness | Tensile | Interrupted / post-fracture EBSD | SPring-8 XRD | Laboratory XRD | DSC $M_s$ | TEM |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| ST | ○ | ○ (aging curves) | ○ | — | — | — | — | — |
-| FG900-0 / A100–A600 | ○ | — | ○ | ○ (fracture only) | — | — | — | — |
-| FG1000-0 / A100–A600 | ○ | — | ○ (A300 retest ◎) | ○ (fracture only) | — | — | — | — |
-| FG1100-0 | ○ | — | ○ | ◎ | ○ (early fracture) | — | ◎ | — |
-| FG1100-A100 / A300 | ○ | — | ○ | — | — | — | — | — |
-| FG1100-A600 | ○ | — | ○ | ◎ | ○ | — | ◎ | — |
-| CG-0 | ○ | ◎ | ○ | ◎ (fracture only) | — | ◎ | ◎ | — |
-| CG-A100 | ◎ | ◎ | ◎ | ◎ (fracture only) | — | ◎ | ◎ | — |
-| CG-A300 | ◎ | ◎ | ◎ | ◎ | — | ◎ | ◎ | ◎ |
-| CG-A600 | ◎ | ◎ | ◎ | ◎ | — | ◎ | ◎ | ◎ |
-| CG-A1200 | — | ◎ | — | — | — | ◎ | ◎ | — |
+The lattice parameters of the ST and CG series were measured with a laboratory X-ray diffractometer [to be filled: model and X-ray source]. To remove the residual stress layer due to mechanical polishing, at least 10–20 µm was removed from the surface by electropolishing at room temperature, and the measurement was performed with specimen rotation and Si as an internal standard [to be verified: after the experiment].

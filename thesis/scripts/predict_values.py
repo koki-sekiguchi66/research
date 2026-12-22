@@ -25,17 +25,19 @@ K_C, K_V = 0.0322, 0.0018          # Å/mass%
 #   仲谷（研究室）: 0.6C, 13 µm, Ms = -88 ℃（MEAS, 研究室データ）
 MS_REF = [(0.30, -25.0), (0.60, -88.0)]
 DMS_GS_FINE = -15.0                # PRED: 粒径 ~6 µm の Ms 低下（Umemoto & Owen の傾向からの仮定, ±10 ℃）
-BETA_MECH = 0.04                   # PRED: 力学的安定化の係数 ΔMs_mech = -BETA × Δσ_ppt [K/MPa]
+BETA_MECH = 0.0                    # MEAS: ST系列のDSCで力学的な Ms 低下は見えない（2026-12-16, 各n=1）。旧仮定は 0.04 K/MPa
+MS_ST = {0: -62.0, 100: -45.0, 300: -26.0, 600: -22.0}   # MEAS（溶体化材 700℃時効, 10 ℃/min, 各n=1, 暫定）
+DMS_CG_ST = -3.0                   # PRED: CG（85 µm）と ST（約400 µm）の粒径差による Ms の差
 
 # 強化量（docs/01 §4）
 G_MPA, B_NM = 73000.0, 0.254       # 剪断弾性率, バーガースベクトル
 K_SS_C = 354.0                     # MPa/mass%C, Pickering 系の固溶強化係数（CALC, 要原典確認）
-D_TRANSITION_NM = 9.0              # PRED: 剪断→Orowan 遷移径（ピーク時効の粒径と仮定）
 
 # 粗大粒（CG）系列：80%CR→1250℃×2 min（d ≈ 85 µm）→ 700℃時効
-YS_CG0 = 235.0                     # MPa, MEAS（230–240）
-TAU_MIN, N_JMAK = 220.0, 1.0       # PRED: 析出率 X = 1-exp(-(t/τ)^n)。ピーク(300 min)で X≈0.75 と仮定
-D_CG_NM = {100: 6.0, 300: 9.0, 600: 14.0, 1200: 20.0}   # PRED: TEM平均径の想定
+YS_CG = {0: 240.0, 100: 550.0, 300: 700.0, 600: 675.0}  # MPa, MEAS（2026-12-09・17, 各n=1, ストローク基準, 暫定）
+TAU_MIN, N_JMAK = 130.0, 1.0       # CALC: 析出率 X = 1-exp(-(t/τ)^n)。ST系列の ΔMs（300 minで約9割）に合わせた
+D_CG_NM = {300: 5.0, 600: 6.3}     # PRED: TEM平均径の想定（実測YSのOrowan逆算 4〜5 nm、300→600 min はLSW則で×1.26）
+K_SS_V = 18.5                      # MPa/mass%V（同上）
 
 # 微細粒（FG）1100℃系列
 C_FG0, C_FGA = 0.42, 0.31          # mass%, MEAS（SPring-8 格子定数＋検量線＋物質収支）
@@ -77,6 +79,15 @@ def orowan(f_vol_pct, d_nm):
     return 0.538 * G_MPA * B_NM * math.sqrt(f) / d_nm * math.log(d_nm / (2.0 * B_NM))
 
 
+def orowan_diameter(f_vol_pct, sigma):
+    """Orowan強化量 sigma [MPa] に対応する平均径 [nm]（二分法、3〜100 nm の減少側の枝）"""
+    lo, hi = 2.0, 100.0
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if orowan(f_vol_pct, mid) > sigma else (lo, mid)
+    return lo
+
+
 def x_jmak(t_min):
     return 1.0 - math.exp(-((t_min / TAU_MIN) ** N_JMAK))
 
@@ -85,29 +96,28 @@ def main():
     print(f"VC 理論最大体積分率: {f_vc_vol(1.0):.2f} vol%   全量析出時の母相C: {matrix_c(1.0):.3f} mass%")
     print(f"Ms 校正式: Ms = {MS_REF[0][1]:.0f} + {(MS_REF[1][1]-MS_REF[0][1])/(MS_REF[1][0]-MS_REF[0][0]):.0f}(C - {MS_REF[0][0]:.2f}) [℃]")
 
-    # 遷移径での Orowan 値（剪断域はこれを基準に √(f d) でスケール）
-    x_peak = x_jmak(300)
-    s_trans = orowan(f_vc_vol(x_peak), D_TRANSITION_NM)
-
-    print("\n--- 粗大粒 CG 系列（700℃時効, PRED）---")
-    hdr = "cond   t[min]  X     C_m    V_m    f_VC   Δa[Å]    D[nm] Δσ_ppt Δσ_ss  YS    Ms_chem ΔMs_mech Ms_pred"
-    print(hdr)
+    print("\n--- 粗大粒 CG 系列（700℃時効, YS は MEAS, ほかは CALC/PRED）---")
+    print("cond      X     C_m    V_m    f_VC   Δa[Å]    YS   Δσ_ppt  D_Orowan[nm]  D_TEM想定  Orowan(D_TEM)  N[1/m3]  Ms_pred")
     c_ref, v_ref = matrix_c(0.0), matrix_v(0.0)
-    rows = [("CG-0", 0)] + [(f"CG-A{t}", t) for t in (100, 300, 600, 1200)]
-    for name, t in rows:
+    for t in (0, 100, 300, 600, 1200):
         x = 0.0 if t == 0 else x_jmak(t)
         c, v, f = matrix_c(x), matrix_v(x), f_vc_vol(x)
         da = K_C * (c - c_ref) + K_V * (v - v_ref)
-        if t == 0:
-            d, s_ppt = float("nan"), 0.0
-        else:
+        line = f"CG-A{t:<5d}{x:4.2f}  {c:5.3f}  {v:5.3f}  {f:4.2f}  {da:+.4f}"
+        if t in YS_CG:
+            s_ppt = YS_CG[t] - YS_CG[0] + K_SS_C * (c_ref - c) + K_SS_V * (v_ref - v)
+            line += f"  {YS_CG[t]:4.0f}  {s_ppt:5.0f}"
+            line += f"   {orowan_diameter(f, s_ppt):5.1f}" if t else "       -"
+        if t in D_CG_NM:
             d = D_CG_NM[t]
-            s_ppt = orowan(f, d) if d >= D_TRANSITION_NM else s_trans * math.sqrt(f * d / (f_vc_vol(x_peak) * D_TRANSITION_NM))
-        s_ss = -K_SS_C * (c_ref - c)
-        ys = YS_CG0 + s_ppt + s_ss
-        msc = ms_chem(c)
-        dmm = -BETA_MECH * s_ppt
-        print(f"{name:7s}{t:5d}  {x:4.2f}  {c:5.3f}  {v:5.3f}  {f:4.2f}  {da:+.4f}  {d:5.1f} {s_ppt:6.0f} {s_ss:6.0f} {ys:5.0f}  {msc:6.1f}  {dmm:6.1f}  {msc+dmm:6.1f}")
+            n_v = 6 * f / 100 / (math.pi * (d * 1e-9) ** 3)
+            line += f"        {d:4.1f}       {orowan(f, d):5.0f}        {n_v:.1e}"
+        if t in MS_ST:
+            line += f"   Ms {MS_ST[t] + DMS_CG_ST:5.0f}"
+        print(line)
+    print("ST系列の見かけの傾き: "
+          f"{(MS_ST[600] - MS_ST[0]) / (matrix_c(x_jmak(600)) - c_ref):.0f} K/mass%C（母相Cは τ の仮定による）、"
+          f"全量析出とした下限 {(MS_ST[600] - MS_ST[0]) / (matrix_c(1.0) - c_ref):.0f} K/mass%C")
 
     print("\n--- 微細粒 FG 1100℃系列（C は MEAS, Ms と Δσ は CALC/PRED）---")
     dc = C_FG0 - C_FGA

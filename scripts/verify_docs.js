@@ -42,6 +42,9 @@ const REQUIRED_FILES = [
   "thesis/README.md",
   "thesis/predictions_ledger.md",
   "thesis/scripts/predict_values.py",
+  "thesis/scripts/make_figures.py",
+  "thesis/data/cg_aged_work_hardening.csv",
+  "scripts/tensile_work_hardening.py",
   "thesis/scripts/build_docx.js",
 ];
 
