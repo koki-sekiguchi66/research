@@ -63,12 +63,15 @@ node thesis/scripts/build_docx.js en thesis/build/Master_thesis_English.docx
 node thesis/scripts/build_docx.js ja thesis/build/修士論文_下書き.docx --draft
 # 途中の章まで（例：第2章 実験方法まで。文献はその範囲で引用した分だけになる。--draft と併用できる）
 node thesis/scripts/build_docx.js ja thesis/build/修士論文_第2章まで.docx --until 2
+# 未実施の実験を「予定」と書いた版（先生に見せる途中稿など。--until と併用できる）
+node thesis/scripts/build_docx.js ja thesis/build/修士論文_第2章まで_予定表記.docx --until 2 --planned
 ```
 
 - 体裁：A4、上下左右30 mm、本文 Times New Roman（和文は游明朝）11 pt・行送り27 pt、章見出し16 pt・節見出し12 pt（太字）、頁番号は表紙から通しで下中央に「-n-」。表紙（修士学位論文・題目・指導教員・研究科・氏名）、提出年月と調査委員、署名欄の3頁の後に要旨と目次を置く。図は「Figure n.m:」（日本語版は「図n.m：」）を図の下に、表は「Table n.m:」を表の上に置き、本文中の図番号は太字の「Fig. n.m」にする（Kang修論と同じ）。
 - 目次：LibreOffice（`soffice`）があれば、一度組版して見出しの頁を調べ、目次に頁番号を書き込む（2パス）。LibreOfficeがない環境では頁番号が空欄の目次になるので、Wordで開いて目次を右クリック→「フィールド更新」→「目次をすべて更新する」。サンドボックスなどで `soffice` を直接起動できない場合は、環境変数 `SOFFICE_CMD`（例 `python3 /path/to/soffice.py`）で起動コマンドを指定する。`--no-paginate` で2パスを省略できる。
 - 表紙の題目・氏名・提出年月などは `00_front_matter.md` の「表紙」（英語版は Title page）の各行から読む。
 - 別行立ての数式はWordの数式オブジェクト、本文中の記号は上付き・下付き文字のテキスト。LibreOfficeで数式を表示するには `libreoffice-math` が要る（Wordでは不要）。
+- 未実施の実験は、原稿に `{{実施後の文 ⇒ 予定の文}}` と両方書いてある。提出版は左側、`--planned` と下書き版は右側を使う（表2.3の◎も、提出版では○になる）。**実験が終わったら `{{ }}` を外して左側の文だけを残す。** 今あるのは第2章だけで、第3章以降の予測値は `--planned` でも「予定」にはならない。
 - 出力先の `thesis/build/` はコミットしない（`.gitignore` 済み）。
 
 ## 実験後の更新手順

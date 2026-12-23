@@ -4,6 +4,7 @@
 //   node thesis/scripts/build_docx.js ja <出力.docx>            提出版（Kang修論と同じ体裁。区分タグ・〔〕注記を除去）
 //   node thesis/scripts/build_docx.js en <出力.docx> --draft    下書き版（区分タグを色分けし、〔〕注記を黄色で残す）
 //   node thesis/scripts/build_docx.js ja <出力.docx> --until 2  第2章まで（文献は引用した分だけ）
+//   node thesis/scripts/build_docx.js ja <出力.docx> --planned  未実施の実験を「予定」と書いた版（{{実施後 ⇒ 予定}} の右側を使う）
 //   オプション --no-paginate : LibreOfficeでの2パス組版を行わず、目次の頁番号を空欄にする
 //   環境変数 SOFFICE_CMD   : LibreOfficeの起動コマンド（既定 "soffice"。例 "python3 /path/to/soffice.py"）
 //
@@ -33,10 +34,11 @@ const LANG = argv[0];
 const OUT = argv[1];
 const DRAFT = argv.includes("--draft");
 const PAGINATE = !argv.includes("--no-paginate");
+const PLANNED = DRAFT || argv.includes("--planned");   // 未実施の実験を「予定」と書く（下書き版は常に）
 const untilArg = argv.indexOf("--until");
 const UNTIL = untilArg < 0 ? 5 : Number(argv[untilArg + 1]);   // 出力する最後の章（1〜5）
 if (!["ja", "en"].includes(LANG) || !OUT || !(Number.isInteger(UNTIL) && UNTIL >= 1 && UNTIL <= 5)) {
-  console.error("usage: node build_docx.js ja|en out.docx [--until 1-5] [--draft] [--no-paginate]");
+  console.error("usage: node build_docx.js ja|en out.docx [--until 1-5] [--planned] [--draft] [--no-paginate]");
   process.exit(1);
 }
 const SRC = path.join(__dirname, "..", LANG);
@@ -62,12 +64,16 @@ const JA_NOTE = /〔[^〕]*〕/g;
 const EN_TAG = /[ \t]*\[[^\][]*\b(?:MEAS|PRED|CALC|LIT)\b[^\][]*\]/g;
 const EN_NOTE = /[ \t]*\[(?:to be filled|to be verified|first page to be verified)[^\]]*\]/gi;
 
+// {{実施後の文 ⇒ 予定の文}}：未実施の実験の書き分け。どちらかは空でもよい。
+const VARIANT = /\{\{((?:(?!\{\{|⇒).)*?) ?⇒ ((?:(?!\{\{|⇒).)*?)\}\}(?!\})/g;
+const selectVariant = (md) => md.replace(VARIANT, (_, done, planned) => (PLANNED ? planned : done));
+
 function cleanFinal(md) {
   if (DRAFT) return md;
   let s = md;
   if (JA) s = s.replace(JA_TAG, "").replace(JA_NOTE, "").replace(/（\s*）/g, "");
   else s = s.replace(EN_TAG, "").replace(EN_NOTE, "").replace(/\(\s*\)/g, "");
-  s = s.replace(/◎/g, "○");
+  if (!PLANNED) s = s.replace(/◎/g, "○");
   // 除去で残った空白の整理（行頭のインデントと表の区切りは保つ）
   s = s.split("\n").map((ln) => ln.replace(/(\S)[ \t]{2,}(?=\S)/g, "$1 ").replace(/ +([.,;:)])/g, "$1")
     .replace(/(\S) +$/g, "$1")).join("\n");
@@ -592,7 +598,7 @@ function convert(md, { refs = false } = {}) {
 }
 
 // ---------------------------------------------------------------- 前付け（表紙・提出年月・署名欄・要旨）
-const read = (f) => fs.readFileSync(path.join(SRC, f), "utf8");
+const read = (f) => selectVariant(fs.readFileSync(path.join(SRC, f), "utf8"));
 const frontMd = read("00_front_matter.md");
 const meta = {};
 for (const m of frontMd.matchAll(/^-\s*([^:：\n]+)[:：]\s*(.+)$/gm)) meta[m[1].trim()] = m[2].trim();
