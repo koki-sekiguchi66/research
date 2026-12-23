@@ -3,6 +3,7 @@
 // 使い方:
 //   node thesis/scripts/build_docx.js ja <出力.docx>            提出版（Kang修論と同じ体裁。区分タグ・〔〕注記を除去）
 //   node thesis/scripts/build_docx.js en <出力.docx> --draft    下書き版（区分タグを色分けし、〔〕注記を黄色で残す）
+//   node thesis/scripts/build_docx.js ja <出力.docx> --until 2  第2章まで（文献は引用した分だけ）
 //   オプション --no-paginate : LibreOfficeでの2パス組版を行わず、目次の頁番号を空欄にする
 //   環境変数 SOFFICE_CMD   : LibreOfficeの起動コマンド（既定 "soffice"。例 "python3 /path/to/soffice.py"）
 //
@@ -32,8 +33,10 @@ const LANG = argv[0];
 const OUT = argv[1];
 const DRAFT = argv.includes("--draft");
 const PAGINATE = !argv.includes("--no-paginate");
-if (!["ja", "en"].includes(LANG) || !OUT) {
-  console.error("usage: node build_docx.js ja|en out.docx [--draft] [--no-paginate]");
+const untilArg = argv.indexOf("--until");
+const UNTIL = untilArg < 0 ? 5 : Number(argv[untilArg + 1]);   // 出力する最後の章（1〜5）
+if (!["ja", "en"].includes(LANG) || !OUT || !(Number.isInteger(UNTIL) && UNTIL >= 1 && UNTIL <= 5)) {
+  console.error("usage: node build_docx.js ja|en out.docx [--until 1-5] [--draft] [--no-paginate]");
   process.exit(1);
 }
 const SRC = path.join(__dirname, "..", LANG);
@@ -628,14 +631,20 @@ const frontPages = [
   new Paragraph({ pageBreakBefore: true, alignment: AlignmentType.CENTER, spacing: { before: 400, line: 400, lineRule: EXACT },
                   children: [new TextRun({ text: `提出年月　　　　${M.date}`, size: HP(11), font: F_TITLE })] }),
   tp(spaced("調査委員"), { bold: true, before: 10700 }),
-  // 署名欄（3本の線）
-  ...[0, 1, 2].map((k) => new Paragraph({
-    pageBreakBefore: k === 0,
-    indent: { left: 1440, right: 1440 },
-    spacing: { before: k === 0 ? 1100 : 420, after: 0, line: 400, lineRule: EXACT },
-    border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: "000000", space: 1 } },
-    children: [],
-  })),
+  // 署名欄（3本の線）。罫線の設定が同じ段落が続くと1つの枠とみなされ、線が最後の1本だけになるので、罫線のない段落を挟む
+  ...[0, 1, 2].flatMap((k) => [
+    new Paragraph({
+      pageBreakBefore: k === 0,
+      spacing: { before: 0, after: 0, line: k === 0 ? 1100 : 420, lineRule: EXACT },
+      children: [],
+    }),
+    new Paragraph({
+      indent: { left: 1440, right: 1440 },
+      spacing: { before: 0, after: 0, line: 400, lineRule: EXACT },
+      border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: "000000", space: 1 } },
+      children: [],
+    }),
+  ]),
   // 要旨
   new Paragraph({ pageBreakBefore: true, spacing: { before: 0, after: 120, line: 480, lineRule: EXACT },
                   children: [new TextRun({ text: JA ? "要旨" : "Abstract", bold: true, size: HP(16), font: F_HEAD })] }),
@@ -643,10 +652,26 @@ const frontPages = [
 ];
 
 // ---------------------------------------------------------------- 本文
+/** 出力する章で引用した文献だけを残す（文献番号は初出順なので、途中の章で切っても 1 からの連番になる） */
+function citedReferences(refsMd, bodyMd) {
+  const cited = new Set();
+  for (const [, list] of bodyMd.matchAll(/\[(\d+(?:[,–]\d+)*)\]/g))
+    for (const part of list.split(",")) {
+      const [from, to = from] = part.split("–").map(Number);
+      for (let n = from; n <= to; n++) cited.add(n);
+    }
+  if (Math.max(0, ...cited) !== cited.size) console.warn("引用番号が連番になっていません:", [...cited].sort((a, b) => a - b).join(" "));
+  return refsMd.split(/\n{2,}/).filter((para) => {
+    const num = para.match(/^\[(\d+)\]\./);
+    return !num || cited.has(Number(num[1]));
+  }).join("\n\n");
+}
+
 const CHAPTERS = ["01_introduction.md", "02_methods.md", "03_results.md", "04_discussion.md", "05_conclusions.md"];
+const chapterMds = CHAPTERS.slice(0, UNTIL).map(read);
 const bodyBlocks = [];
-CHAPTERS.forEach((f) => bodyBlocks.push(...convert(read(f))));
-bodyBlocks.push(...convert(read("06_references.md"), { refs: true }));
+chapterMds.forEach((md) => bodyBlocks.push(...convert(md)));
+bodyBlocks.push(...convert(citedReferences(read("06_references.md"), chapterMds.join("\n")), { refs: true }));
 const bodyToc = tocEntries;   // 要旨には見出しがないので、すべて本文の見出し
 
 // 目次の右端タブを本文幅に合わせる（docx の既定は Letter 幅）

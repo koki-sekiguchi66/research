@@ -61,6 +61,8 @@ node thesis/scripts/build_docx.js ja thesis/build/修士論文_日本語.docx
 node thesis/scripts/build_docx.js en thesis/build/Master_thesis_English.docx
 # 下書き版（区分タグを色分け、〔〕注記を黄色で残す。頁の上に凡例）
 node thesis/scripts/build_docx.js ja thesis/build/修士論文_下書き.docx --draft
+# 途中の章まで（例：第2章 実験方法まで。文献はその範囲で引用した分だけになる。--draft と併用できる）
+node thesis/scripts/build_docx.js ja thesis/build/修士論文_第2章まで.docx --until 2
 ```
 
 - 体裁：A4、上下左右30 mm、本文 Times New Roman（和文は游明朝）11 pt・行送り27 pt、章見出し16 pt・節見出し12 pt（太字）、頁番号は表紙から通しで下中央に「-n-」。表紙（修士学位論文・題目・指導教員・研究科・氏名）、提出年月と調査委員、署名欄の3頁の後に要旨と目次を置く。図は「Figure n.m:」（日本語版は「図n.m：」）を図の下に、表は「Table n.m:」を表の上に置き、本文中の図番号は太字の「Fig. n.m」にする（Kang修論と同じ）。
